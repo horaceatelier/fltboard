@@ -147,6 +147,30 @@
       th, td { padding: 9px 7px; }
       td { font-size: 14px; }
     }
+    .flight-link { color: inherit; text-underline-offset: 3px; }
+    .airport-code {
+      min-height: 32px;
+      padding: 3px 6px;
+      border: 0;
+      background: #e7f3ef;
+      color: #004b49;
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    #airport-dialog {
+      width: min(420px, calc(100% - 32px));
+      padding: 24px;
+      border: 1px solid #a8bfba;
+      border-radius: 16px;
+      color: #183532;
+    }
+
+    #airport-dialog::backdrop { background: rgb(0 35 34 / 65%); }
+    #airport-dialog h2 { margin: 0; }
+    #airport-dialog p { margin: 8px 0 18px; }
+    #airport-dialog form { margin: 0; }
   </style>
 </head>
 <body>
@@ -207,6 +231,130 @@
     <noscript>Enable JavaScript to load the departure board.</noscript>
   </main>
 
+  <dialog id="airport-dialog" aria-labelledby="airport-code-title" aria-describedby="airport-name">
+    <h2 id="airport-code-title"></h2>
+    <p id="airport-name"></p>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </dialog>
+
+  <!-- IATA airport names from the public-domain OurAirports dataset (ourairports.com/data/). -->
+ 
+ <script type="application/json" id="airport-names">
+{
+  "ADL": "Adelaide",
+  "AKL": "Auckland",
+  "ALA": "Alamaty",
+  "AMS": "Amsterdam",
+  "BCN": "Barcelona",
+  "BKI": "Kota Kinabalu",
+  "BKK": "Bangkok Suvarnabhumi",
+  "BLR": "Bengaluru",
+  "BNE": "Brisbane",
+  "BOM": "Mumbai",
+  "BOS": "Boston",
+  "BRU": "Brussels",
+  "CAN": "Guangzhou",
+  "CDG": "Paris",
+  "CEB": "Cebu",
+  "CGK": "Jakarta",
+  "CGO": "Zhengzhou",
+  "CHC": "Christchurch",
+  "CJU": "Jeju",
+  "CKG": "Chongqing",
+  "CMB": "Colombo",
+  "CNS": "Cairns",
+  "CNX": "Chiang Mai",
+  "CRK": "Clark",
+  "CSX": "Changsha",
+  "CTS": "Sapporo",
+  "CTU": "Chengdu",
+  "CXR": "Nha Trang",
+  "CZX": "Changzhou",
+  "DAC": "Dhaka",
+  "DAD": "Da Nang",
+  "DEL": "New Delhi",
+  "DFW": "Dallas",
+  "DPS": "Denpasar",
+  "DXB": "Dubai",
+  "FCO": "Rome",
+  "FOC": "Fuzhou",
+  "FRA": "Frankfurt",
+  "FUK": "Fukuoka",
+  "HAK": "Haikou",
+  "HAN": "Hanoi",
+  "HFE": "Hefei",
+  "HGH": "Hangzhou",
+  "HIJ": "Hiroshima",
+  "HKG": "Hong Kong",
+  "HKT": "Phuket",
+  "HND": "Tokyo Haneda",
+  "HUN": "Hualien",
+  "HYD": "Hyderabad",
+  "ICN": "Seoul",
+  "ISG": "Ishigaki",
+  "JFK": "New York JFK",
+  "JNB": "Johannesburg",
+  "KHH": "Kaohsiung",
+  "KIX": "Osaka",
+  "KMQ": "Komatsu",
+  "KTI": "Phnom Penh",
+  "KTM": "Kathmandu",
+  "KUL": "Kuala Lumpur",
+  "KWE": "Guiyang",
+  "LAX": "Los Angeles",
+  "LHR": "London Heathrow",
+  "MAA": "Chennai",
+  "MAD": "Madrid",
+  "MAN": "Manchester",
+  "MEL": "Melbourne",
+  "MNL": "Manila",
+  "MUC": "Munich",
+  "MXP": "Milan",
+  "NGB": "Ningbo",
+  "NGO": "Nagoya",
+  "NKG": "Nanjing",
+  "NRT": "Tokyo Narita",
+  "OKA": "Okinawa",
+  "ORD": "Chicago",
+  "PEK": "Beijing Capital",
+  "PEN": "Penang",
+  "PER": "Perth",
+  "PKX": "Beijing Daxing",
+  "PQC": "Phu Quoc",
+  "PUS": "Busan",
+  "PVG": "Shanghai Pudong",
+  "RMQ": "Taichung",
+  "RUH": "Riyadh",
+  "SDJ": "Sendai",
+  "SEA": "Seattle",
+  "SFO": "San Francisco",
+  "SGN": "Ho Chi Minh City",
+  "SHA": "Shanghai Hongqiao",
+  "SIN": "Singapore",
+  "SUB": "Surabaya",
+  "SYD": "Sydney",
+  "SYX": "Sanya",
+  "SZB": "Kuala Lumpur Subang",
+  "TAE": "Daegu",
+  "TAK": "Takamatsu",
+  "TAO": "Qingdao",
+  "TPE": "Taipei",
+  "URC": "Urumqi",
+  "WNZ": "Wenzhou",
+  "WUH": "Wuhan",
+  "WUX": "Wuxi",
+  "XIY": "Xian",
+  "XMN": "Xiamen",
+  "YIW": "Yiwu",
+  "YVR": "Vancouver",
+  "YYZ": "Toronto",
+  "ZRH": "Zurich"
+}
+</script>
+
+
+  
+  
   <script>
     const api = 'https://cathay-hkg-departures.hugohim.workers.dev/api/departures';
     const zone = 'Asia/Hong_Kong';
@@ -278,6 +426,57 @@
       return '';
     }
 
+    const airportNames = JSON.parse(document.getElementById('airport-names').textContent);
+    const airportDialog = document.getElementById('airport-dialog');
+    const airportCodeTitle = document.getElementById('airport-code-title');
+    const airportName = document.getElementById('airport-name');
+
+    function flightRadarUrl(number) {
+      const code = String(number ?? '').replace(/\s+/g, '').toLowerCase();
+      return /^cx\d+[a-z]?$/.test(code)
+        ? 'https://www.flightradar24.com/data/flights/' + code
+        : '';
+    }
+
+    function flightLink(text, url, number) {
+      const link = document.createElement(url ? 'a' : 'span');
+      link.textContent = text;
+      if (url) {
+        link.className = 'flight-link';
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', text + (text === number ? '' : ' · ' + number)
+          + ' · View on Flightradar24 (opens in a new tab)');
+      }
+      return link;
+    }
+
+    function renderDestination(cell, destination) {
+      const parts = String(destination || '—').split(/\s*\/\s*/);
+      parts.forEach((part, index) => {
+        if (index) cell.append(' / ');
+        const code = part.trim().toUpperCase();
+        if (!/^[A-Z]{3}$/.test(code)) {
+          cell.append(part);
+          return;
+        }
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'airport-code';
+        button.textContent = code;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', 'Show airport name for ' + code);
+        button.addEventListener('click', () => {
+          airportCodeTitle.textContent = code;
+          airportName.textContent = airportNames[code] || 'Airport name unavailable for this code.';
+          airportDialog.showModal();
+        });
+        cell.append(button);
+      });
+    }
+
     function render() {
       renderAirportUpdate();
 
@@ -291,18 +490,21 @@
       for (const row of matches) {
         const tr = document.createElement('tr');
 
-        for (const value of [row.time, row.number, row.destination, row.gate]) {
-          tr.insertCell().textContent = value || '—';
-        }
+        const radarUrl = flightRadarUrl(row.number);
+        tr.insertCell().textContent = row.time || '—';
+        tr.insertCell().append(flightLink(row.number || '—', radarUrl, row.number));
+        renderDestination(tr.insertCell(), row.destination);
+        tr.insertCell().textContent = row.gate || '—';
 
         const statusCell = tr.insertCell();
         const status = String(row.status ?? '').trim();
         const missingStatus = /^(?:(?:status\s+)?(?:unavailable|not available)|n\/a|[-—])$/i;
 
         if (status && !missingStatus.test(status)) {
-          const badge = document.createElement('span');
-          badge.className = 'badge ' + statusStyle(status);
-          badge.textContent = status;
+          const badge = flightLink(status, radarUrl, row.number);
+          badge.classList.add('badge');
+          const style = statusStyle(status);
+          if (style) badge.classList.add(style);
           statusCell.append(badge);
         }
 
