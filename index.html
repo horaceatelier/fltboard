@@ -165,7 +165,10 @@
     .whatsapp:hover { background: #e0f9e9; }
     noscript { color: white; }
 
+    .gate-value { white-space: nowrap; }
+
     @media (max-width: 600px) {
+      .destination-name { display: none; }
       .reminder { font-size: 13px; }
       th, td { padding: 9px 7px; }
       td { font-size: 14px; }
@@ -212,7 +215,7 @@
   <main>
     <header>
       <p id="date"></p>
-      <h1>Hong Kong Airport Departures</h1>
+      <h1>Hong Kong Airportf Departures</h1>
       <p>CPA (CX) and HKE (UO) flights only</p>
 	  <p>Today's Passenger Flights Only; Codeshare Flights Excluded.</p>
 
@@ -506,7 +509,30 @@
           airportDialog.showModal();
         });
         cell.append(button);
+        const name = airportNames[code];
+        if (name) {
+          const label = document.createElement('span');
+          label.className = 'destination-name';
+          label.textContent = ' - ' + name;
+          cell.append(label);
+        }
       });
+    }
+
+    function formatGate(value) {
+      const gate = String(value ?? '').trim();
+      if (!gate) return '—';
+      if (!/^\d+$/.test(gate)) return gate;
+
+      const number = Number(gate);
+      if (number >= 13 && number <= 21) return gate + ' (NSC)';
+      if ((number >= 201 && number <= 219) || (number >= 228 && number <= 230)) {
+        return gate + ' (MFC)';
+      }
+      if ((number >= 511 && number <= 515) || (number >= 520 && number <= 524)) {
+        return gate + ' (BUS)';
+      }
+      return gate;
     }
 
     const airlineButtons = document.querySelectorAll('.airline-filters button');
@@ -536,7 +562,9 @@
         tr.insertCell().textContent = row.time || '—';
         tr.insertCell().append(flightLink(row.number || '—', radarUrl, row.number));
         renderDestination(tr.insertCell(), row.destination);
-        tr.insertCell().textContent = row.gate || '—';
+        const gateCell = tr.insertCell();
+        gateCell.className = 'gate-value';
+        gateCell.textContent = formatGate(row.gate);
 
         const statusCell = tr.insertCell();
         statusCell.hidden = true;
