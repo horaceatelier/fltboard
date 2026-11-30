@@ -1,176 +1,385 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cathay Pacific · HKG Departures</title>
-<style>
-  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #183532; background: #eef4f2; }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  main { width: min(1100px, 100% - 28px); margin: 24px auto; }
-  header { background: #084440; color: white; border-radius: 20px; padding: clamp(24px, 5vw, 52px); }
-  header p { margin: 0; color: #cce8e0; }
-  h1 { font-size: clamp(30px, 6vw, 54px); line-height: 1.08; margin: 10px 0; letter-spacing: -.04em; }
-  section { margin-top: 18px; border: 1px solid #d4e3de; border-radius: 16px; background: white; overflow: hidden; }
-  .controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; padding: 16px; }
-  label { display: grid; flex: 1 1 220px; gap: 5px; font-size: 14px; font-weight: 650; }
-  input, button { font: inherit; min-height: 44px; padding: 9px 12px; border: 1px solid #a8bfba; border-radius: 8px; }
-  button { color: white; background: #00635a; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
-  :focus-visible { outline: 3px solid #22897b; outline-offset: 2px; }
-  #message { margin: 0 16px 14px; padding: 9px 12px; border-radius: 8px; background: #e7f3ef; }
-  #message.error { background: #fff0d7; color: #674310; }
-  .table-wrap { overflow: auto; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 12px; border-top: 1px solid #e1eae7; }
-  th { font-size: 12px; background: #f5f8f7; }
-  td:first-child, td:nth-child(2) { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
-  td:last-child { min-width: 125px; }
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #edf2f1; }
-  .departed { background: #e7eef9; color: #29436f; }
-  .boarding { background: #daf1e7; color: #125448; }
-  .attention { background: #fff0cf; color: #694000; }
-  footer { padding: 14px 2px; font-size: 14px; }
-  a { color: #005e56; }
-  @media (max-width: 600px) { th, td { padding: 9px; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cathay Pacific · HKG Departures</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #183532;
+      background: #006564;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1100px, 100% - 28px); margin: 24px auto 40px; }
+
+    .reminder {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #5a9994;
+      background: #003f3e;
+      color: white;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .reminder strong { color: #c9f3e7; }
+    .reminder a, footer a { color: inherit; text-underline-offset: 3px; }
+
+    header {
+      padding: clamp(24px, 5vw, 52px);
+      border: 1px solid #498d88;
+      border-radius: 20px;
+      background: #004b49;
+      color: white;
+    }
+
+    header p { margin: 0; color: #daefeb; }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(30px, 6vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+
+    section {
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid #d4e3de;
+      border-radius: 16px;
+      background: white;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    label {
+      display: grid;
+      flex: 1 1 220px;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    input, button, .whatsapp {
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid #a8bfba;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    input { min-width: 0; }
+    button { background: #006564; color: white; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #56bcad; outline-offset: 3px; }
+
+    #message {
+      margin: 0 16px 14px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #e7f3ef;
+    }
+
+    #message.error { background: #fff0d7; color: #674310; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; border-top: 1px solid #e1eae7; text-align: left; }
+    th { background: #f1f7f5; font-size: 12px; }
+
+    td:first-child, td:nth-child(2) {
+      white-space: nowrap;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #edf2f1;
+    }
+
+    .departed { background: #e7eef9; color: #29436f; }
+    .boarding { background: #daf1e7; color: #125448; }
+    .attention { background: #fff0cf; color: #694000; }
+
+    footer {
+      padding: 18px 4px 0;
+      color: #f0faf8;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    footer p { max-width: 660px; margin: 0 auto 16px; }
+
+    footer .whatsapp {
+      display: inline-flex;
+      align-items: center;
+      padding-inline: 20px;
+      border-color: transparent;
+      background: #c9f3d9;
+      color: #124833;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .whatsapp:hover { background: #e0f9e9; }
+    noscript { color: white; }
+
+    @media (max-width: 600px) {
+      .reminder { font-size: 13px; }
+      th, td { padding: 9px 7px; }
+      td { font-size: 14px; }
+    }
+  </style>
 </head>
 <body>
-<main>
-  <header>
-    <p>Hong Kong International Airport · HKG</p>
-    <h1>Cathay Pacific departures</h1>
-    <p id="date"></p>
-  </header>
-  <section aria-label="Cathay Pacific departure board">
-    <div class="controls">
-      <label>Find a flight
-        <input id="search" type="search" placeholder="Flight number, airport code or gate">
-      </label>
-      <button id="refresh" type="button">Refresh</button>
-    </div>
-    <p id="message" role="status">Connecting to the flight feed…</p>
-    <div class="table-wrap" tabindex="0" aria-label="Departure results">
-      <table aria-label="Scheduled departures in Hong Kong time">
-        <thead>
-          <tr>
-            <th scope="col">Scheduled</th><th scope="col">Flight</th>
-            <th scope="col">Destination</th><th scope="col">Terminal</th>
-            <th scope="col">Check-in</th><th scope="col">Gate</th>
-            <th scope="col">Airport status</th>
-          </tr>
-        </thead>
-        <tbody id="flights"></tbody>
-      </table>
-    </div>
-  </section>
-  <footer>
-    <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page?vm=r">
-      Hong Kong International Airport live departures
-    </a>
-  </footer>
-  <noscript>Enable JavaScript to load the departure board.</noscript>
-</main>
-<script>
-  // Replace this with the URL printed when you deploy your Worker.
-  const api = 'https://cathay-hkg-departures.hugohim.workers.dev/api/departures';
-  const zone = 'Asia/Hong_Kong';
-  const dayFormat = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'
-  });
-  const updateFormat = new Intl.DateTimeFormat('en-GB', {
-    timeZone: zone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-  });
+  <aside class="reminder" aria-label="Flight information reminder">
+    <strong id="airport-update" role="status">Checking airport update time…</strong>
+    <span>
+      Please check the latest information at the airport or on the
+      <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official Hong Kong International Airport website</a>.
+    </span>
+  </aside>
 
-  const date = document.getElementById('date');
-  const search = document.getElementById('search');
-  const refresh = document.getElementById('refresh');
-  const message = document.getElementById('message');
-  const flights = document.getElementById('flights');
-  let board;
-  let notice = '';
-  let activeDate;
+  <main>
+    <header>
+      <p>Hong Kong International Airport · HKG</p>
+      <h1>Cathay Pacific departures</h1>
+      <p id="date"></p>
+    </header>
 
-  function hongKongDate() {
-    const parts = Object.fromEntries(dayFormat.formatToParts(new Date())
-      .map(({type, value}) => [type, value]));
-    return [parts.year, parts.month, parts.day].join('-');
-  }
+    <section aria-label="Cathay Pacific departure board">
+      <div class="controls">
+        <label>
+          Find a flight
+          <input id="search" type="search" placeholder="Flight number, airport code or gate">
+        </label>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
 
-  function statusStyle(status) {
-    if (/cancel|delay|resched|divert/i.test(status)) return 'attention';
-    if (/^dep\b|^departed\b/i.test(status)) return 'departed';
-    if (/board|gate open/i.test(status)) return 'boarding';
-    return '';
-  }
+      <p id="message" role="status">Connecting to the flight feed…</p>
 
-  function render() {
-    const normalize = value => String(value ?? '').toUpperCase().replace(/\s/g, '');
-    const query = normalize(search.value);
-    const rows = board?.flights ?? [];
-    const matches = rows.filter(row => [row.number, row.destination, row.gate]
-      .some(value => normalize(value).includes(query)));
-    const fragment = document.createDocumentFragment();
-    for (const row of matches) {
-      const tr = document.createElement('tr');
-      for (const value of [row.time, row.number, row.destination, row.terminal, row.aisle, row.gate]) {
-        tr.insertCell().textContent = value || '—';
+      <div class="table-wrap" tabindex="0" aria-label="Departure results">
+        <table aria-label="Scheduled departures in Hong Kong time">
+          <thead>
+            <tr>
+              <th scope="col">Scheduled</th>
+              <th scope="col">Flight</th>
+              <th scope="col">Destination</th>
+              <th scope="col">Gate</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="flights"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Flight data is from DATA.GOV.HK and is for reference only.
+        Please check the latest information at the airport or on the
+        <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official Hong Kong International Airport website</a>.
+      </p>
+      <a class="whatsapp" href="https://wa.me/447742952084" target="_blank" rel="noopener">
+        Contact via WhatsApp
+      </a>
+    </footer>
+
+    <noscript>Enable JavaScript to load the departure board.</noscript>
+  </main>
+
+  <script>
+    const api = 'https://cathay-hkg-departures.hugohim.workers.dev/api/departures';
+    const zone = 'Asia/Hong_Kong';
+
+    const dayFormat = new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+
+    const updateFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+
+    const airportUpdate = document.getElementById('airport-update');
+    const date = document.getElementById('date');
+    const search = document.getElementById('search');
+    const refresh = document.getElementById('refresh');
+    const message = document.getElementById('message');
+    const flights = document.getElementById('flights');
+
+    let board;
+    let activeDate;
+    let notice = '';
+    let refreshFailed = false;
+
+    function hongKongDate() {
+      const parts = Object.fromEntries(dayFormat.formatToParts(new Date())
+        .map(({type, value}) => [type, value]));
+      return [parts.year, parts.month, parts.day].join('-');
+    }
+
+    function formatTimestamp(value) {
+      const timestamp = Date.parse(value ?? '');
+      return Number.isFinite(timestamp)
+        ? `${updateFormat.format(timestamp)} HKT`
+        : '';
+    }
+
+    function renderAirportUpdate() {
+      const updatedAt = formatTimestamp(board?.updatedAt);
+      let label;
+
+      if (updatedAt) {
+        label = refreshFailed
+          ? `Previous results · Airport last updated ${updatedAt}`
+          : `Airport last updated ${updatedAt}`;
+      } else if (refresh.disabled && !board) {
+        label = 'Checking airport update time…';
+      } else {
+        label = 'Airport update time unavailable';
       }
-      const badge = document.createElement('span');
-      badge.className = 'badge ' + statusStyle(row.status);
-      badge.textContent = row.status || 'Unavailable';
-      tr.insertCell().append(badge);
-      fragment.append(tr);
-    }
-    flights.replaceChildren(fragment);
-    message.textContent = notice + (board ? ` · ${matches.length} of ${rows.length} flights` : '');
-  }
 
-  async function load() {
-    if (refresh.disabled) return;
-    const today = hongKongDate();
-    date.textContent = `${today} · Hong Kong time`;
-    if (activeDate !== today) {
-      activeDate = today;
-      board = undefined;
+      if (airportUpdate.textContent !== label) {
+        airportUpdate.textContent = label;
+      }
     }
-    refresh.disabled = true;
-    message.classList.remove('error');
-    notice = 'Checking the HKIA feed…';
-    render();
-    try {
-      if (api.includes('YOUR-WORKER')) throw new Error('Set the Worker URL in index.html first.');
-      const response = await fetch(api, {signal: AbortSignal.timeout(15000)});
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || `Feed HTTP ${response.status}`);
-      if (data.date !== hongKongDate() || !Array.isArray(data.flights)) {
+
+    function statusStyle(status) {
+      if (/cancel|delay|resched|divert/i.test(status)) return 'attention';
+      if (/^(dep|departed)\b/i.test(status)) return 'departed';
+      if (/board|gate open/i.test(status)) return 'boarding';
+      return '';
+    }
+
+    function render() {
+      renderAirportUpdate();
+
+      const normalize = value => String(value ?? '').toUpperCase().replace(/\s/g, '');
+      const query = normalize(search.value);
+      const rows = board?.flights ?? [];
+      const matches = rows.filter(row => [row.number, row.destination, row.gate]
+        .some(value => normalize(value).includes(query)));
+      const fragment = document.createDocumentFragment();
+
+      for (const row of matches) {
+        const tr = document.createElement('tr');
+
+        for (const value of [row.time, row.number, row.destination, row.gate]) {
+          tr.insertCell().textContent = value || '—';
+        }
+
+        const statusCell = tr.insertCell();
+        const status = String(row.status ?? '').trim();
+        const missingStatus = /^(?:(?:status\s+)?(?:unavailable|not available)|n\/a|[-—])$/i;
+
+        if (status && !missingStatus.test(status)) {
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + statusStyle(status);
+          badge.textContent = status;
+          statusCell.append(badge);
+        }
+
+        fragment.append(tr);
+      }
+
+      flights.replaceChildren(fragment);
+      message.textContent = notice + (board ? ` · ${matches.length} of ${rows.length} flights` : '');
+    }
+
+    async function load() {
+      if (refresh.disabled) return;
+
+      const today = hongKongDate();
+      date.textContent = `${today} · Hong Kong time`;
+
+      if (activeDate !== today) {
+        activeDate = today;
         board = undefined;
-        throw new Error('The feed has no results for the current Hong Kong date yet.');
+        refreshFailed = false;
       }
-      board = data;
-      notice = data.updatedAt
-        ? `Airport update ${updateFormat.format(new Date(data.updatedAt))} HKT`
-        : `Feed checked ${updateFormat.format(new Date(data.fetchedAt))} HKT`;
-      if (!data.flights.length) notice += ' · No Cathay departures reported';
-    } catch (error) {
-      if (activeDate !== hongKongDate()) board = undefined;
-      const previousTime = board && (board.updatedAt || board.fetchedAt);
-      notice = error.message + (previousTime
-        ? ` Showing previous results from ${updateFormat.format(new Date(previousTime))} HKT.`
-        : ' See the official airport board below.');
-      message.classList.add('error');
-    } finally {
-      refresh.disabled = false;
-      render();
-    }
-  }
 
-  refresh.addEventListener('click', load);
-  search.addEventListener('input', render);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-  load();
-  setInterval(() => { if (!document.hidden) load(); }, 60000);
-</script>
+      refresh.disabled = true;
+      message.classList.remove('error');
+      notice = 'Checking the HKIA feed…';
+      render();
+
+      try {
+        const response = await fetch(api, {
+          signal: AbortSignal.timeout(15000),
+          cache: 'no-store'
+        });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || `Feed HTTP ${response.status}`);
+
+        if (data.date !== hongKongDate() || !Array.isArray(data.flights)) {
+          throw new Error('The feed has no results for the current Hong Kong date yet.');
+        }
+
+        board = data;
+        refreshFailed = false;
+
+        const checkedAt = formatTimestamp(data.fetchedAt);
+        notice = checkedAt ? `Feed checked ${checkedAt}` : 'Feed connected';
+        if (!data.flights.length) notice += ' · No Cathay departures reported';
+      } catch (error) {
+        refreshFailed = true;
+        notice = error.message + (board
+          ? ' Showing the previous results.'
+          : ' See the official airport website above.');
+        message.classList.add('error');
+      } finally {
+        const currentDate = hongKongDate();
+        if (activeDate !== currentDate) {
+          // A request can cross midnight in Hong Kong.
+          date.textContent = `${currentDate} · Hong Kong time`;
+          if (board?.date !== currentDate) {
+            board = undefined;
+            notice = 'Waiting for the new day’s flight data.';
+          }
+        }
+
+        refresh.disabled = false;
+        render();
+      }
+    }
+
+    refresh.addEventListener('click', load);
+    search.addEventListener('input', render);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) load();
+    });
+
+    load();
+    setInterval(() => {
+      if (!document.hidden) load();
+    }, 60000);
+  </script>
 </body>
 </html>
