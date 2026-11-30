@@ -193,8 +193,8 @@
     <section aria-label="Cathay Pacific departure board">
       <div class="controls">
         <label>
-          Find a flight
-          <input id="search" type="search" placeholder="Flight number, destination IATA code or gate">
+          Find a flight 搜尋航班
+          <input id="search" type="search" placeholder="Flight number, destination IATA code or gate 搜尋航班、目的地代碼或閘口">
         </label>
         <button id="refresh" type="button">Refresh</button>
       </div>
@@ -205,11 +205,11 @@
         <table aria-label="Scheduled departures in Hong Kong Time">
           <thead>
             <tr>
-              <th scope="col">Scheduled</th>
-              <th scope="col">Flight</th>
-              <th scope="col">Destination</th>
-              <th scope="col">Gate</th>
-              <th scope="col">Status</th>
+              <th scope="col">Scheduled 預定時間</th>
+              <th scope="col">Flight 航班</th>
+              <th scope="col">Destination 目的地</th>
+              <th scope="col">Gate 閘口</th>
+              <th scope="col" hidden>Status</th>
             </tr>
           </thead>
           <tbody id="flights"></tbody>
@@ -419,13 +419,6 @@
       }
     }
 
-    function statusStyle(status) {
-      if (/cancel|delay|resched|divert/i.test(status)) return 'attention';
-      if (/^(dep|departed)\b/i.test(status)) return 'departed';
-      if (/board|gate open/i.test(status)) return 'boarding';
-      return '';
-    }
-
     const airportNames = JSON.parse(document.getElementById('airport-names').textContent);
     const airportDialog = document.getElementById('airport-dialog');
     const airportCodeTitle = document.getElementById('airport-code-title');
@@ -497,14 +490,12 @@
         tr.insertCell().textContent = row.gate || '—';
 
         const statusCell = tr.insertCell();
+        statusCell.hidden = true;
         const status = String(row.status ?? '').trim();
-        const missingStatus = /^(?:(?:status\s+)?(?:unavailable|not available)|n\/a|[-—])$/i;
 
-        if (status && !missingStatus.test(status)) {
+        if (/^dep\b/i.test(status)) {
           const badge = flightLink(status, radarUrl, row.number);
-          badge.classList.add('badge');
-          const style = statusStyle(status);
-          if (style) badge.classList.add(style);
+          badge.classList.add('badge', 'departed');
           statusCell.append(badge);
         }
 
