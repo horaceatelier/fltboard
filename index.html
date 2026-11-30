@@ -153,15 +153,16 @@
   <aside class="reminder" aria-label="Flight information reminder">
     <strong id="airport-update" role="status">Checking airport update time…</strong>
     <span>
-      Please check the latest information at the airport or on the
-      <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official Hong Kong International Airport website</a>.
+      All information is for reference only. Please check the latest information at the airport or on the
+      <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official airport website</a>.
     </span>
   </aside>
 
   <main>
     <header>
       <p>Hong Kong International Airport · HKG</p>
-      <h1>Cathay Pacific departures</h1>
+      <h1>CX Departures from HKG</h1>
+	  <p>Today's Passenger Flights Only; Codeshare Flights Excluded.</p>
       <p id="date"></p>
     </header>
 
@@ -169,7 +170,7 @@
       <div class="controls">
         <label>
           Find a flight
-          <input id="search" type="search" placeholder="Flight number, airport code or gate">
+          <input id="search" type="search" placeholder="Flight number, destination IATA code or gate">
         </label>
         <button id="refresh" type="button">Refresh</button>
       </div>
@@ -177,7 +178,7 @@
       <p id="message" role="status">Connecting to the flight feed…</p>
 
       <div class="table-wrap" tabindex="0" aria-label="Departure results">
-        <table aria-label="Scheduled departures in Hong Kong time">
+        <table aria-label="Scheduled departures in Hong Kong Time">
           <thead>
             <tr>
               <th scope="col">Scheduled</th>
@@ -194,12 +195,12 @@
 
     <footer>
       <p>
-        Flight data is from DATA.GOV.HK and is for reference only.
+        Information is obtained from DATA.GOV.HK and is for reference only.
         Please check the latest information at the airport or on the
-        <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official Hong Kong International Airport website</a>.
+        <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official airport website</a>.
       </p>
       <a class="whatsapp" href="https://wa.me/447742952084" target="_blank" rel="noopener">
-        Contact via WhatsApp
+        Contact Us
       </a>
     </footer>
 
@@ -257,12 +258,12 @@
 
       if (updatedAt) {
         label = refreshFailed
-          ? `Previous results · Airport last updated ${updatedAt}`
-          : `Airport last updated ${updatedAt}`;
+          ? `Previous results · Data Last Updated: ${updatedAt}`
+          : `Data Last Updated: ${updatedAt}`;
       } else if (refresh.disabled && !board) {
-        label = 'Checking airport update time…';
+        label = 'Checking last updated time';
       } else {
-        label = 'Airport update time unavailable';
+        label = 'Last Updated: Unavailable';
       }
 
       if (airportUpdate.textContent !== label) {
@@ -316,7 +317,7 @@
       if (refresh.disabled) return;
 
       const today = hongKongDate();
-      date.textContent = `${today} · Hong Kong time`;
+      date.textContent = `${today} · All time in Hong Kong Time HKT (UTC+8)`;
 
       if (activeDate !== today) {
         activeDate = today;
@@ -346,19 +347,19 @@
         refreshFailed = false;
 
         const checkedAt = formatTimestamp(data.fetchedAt);
-        notice = checkedAt ? `Feed checked ${checkedAt}` : 'Feed connected';
+        notice = checkedAt ? `Last Updated: ${checkedAt}` : 'Feed connected';
         if (!data.flights.length) notice += ' · No Cathay departures reported';
       } catch (error) {
         refreshFailed = true;
         notice = error.message + (board
-          ? ' Showing the previous results.'
-          : ' See the official airport website above.');
+          ? ' - Showing the previous results.'
+          : ' - Please check the latest information at the airport or on the official airport website.');
         message.classList.add('error');
       } finally {
         const currentDate = hongKongDate();
         if (activeDate !== currentDate) {
           // A request can cross midnight in Hong Kong.
-          date.textContent = `${currentDate} · Hong Kong time`;
+          date.textContent = `${currentDate} · Hong Kong Time`;
           if (board?.date !== currentDate) {
             board = undefined;
             notice = 'Waiting for the new day’s flight data.';
