@@ -548,9 +548,12 @@
         board = data;
         refreshFailed = false;
 
-        const checkedAt = formatTimestamp(data.fetchedAt);
-        notice = checkedAt ? `Last Updated: ${checkedAt}` : 'Feed connected';
-        if (!data.flights.length) notice += ' · No Cathay departures reported';
+const updatedAt = formatTimestamp(data.updatedAt);
+notice = updatedAt
+  ? `Data Last Updated: ${updatedAt}`
+  : 'Last Updated: Unavailable';
+  
+        if (!data.flights.length) notice += ' · No CX departures reported';
       } catch (error) {
         refreshFailed = true;
         notice = error.message + (board
