@@ -426,7 +426,7 @@
 
     function flightRadarUrl(number) {
       const code = String(number ?? '').replace(/\s+/g, '').toLowerCase();
-      return /^cx\d+[a-z]?$/.test(code)
+      return /^(?:cx|uo)\d+[a-z]?$/.test(code)
         ? 'https://www.flightradar24.com/data/flights/' + code
         : '';
     }
