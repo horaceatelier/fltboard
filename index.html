@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cathay Pacific · HKG Departures</title>
+  <title>CX Departures from HKG</title>
   <style>
     :root {
       color-scheme: light;
@@ -175,11 +175,14 @@
 </head>
 <body>
   <aside class="reminder" aria-label="Flight information reminder">
-    <strong id="airport-update" role="status">Checking airport update time…</strong>
-    <span>
-      All information is for reference only. Please check the latest information at the airport or on the
-      <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official airport website</a>.
-    </span>
+    
+<span>
+    All information is for reference only. Please check the latest information at the airport or on the
+    <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener">official airport website</a>.
+    所有信息僅供參考。請在機場查看最新信息或訪問
+    <a href="https://www.hongkongairport.com/tc/flights/departures/passenger.page" target="_blank" rel="noopener">機場官方網站</a>	
+	
+</span>
   </aside>
 
   <main>
@@ -190,26 +193,26 @@
 
     </header>
 
-    <section aria-label="Cathay Pacific departure board">
+    <section aria-label="CX departure board">
       <div class="controls">
         <label>
-          Find a flight
-          <input id="search" type="search" placeholder="Flight number, destination IATA code or gate">
+          Find a flight 搜尋航班
+          <input id="search" type="search" placeholder="Flight number, destination IATA code or gate 航班編號、目的地代碼、閘口">
         </label>
-        <button id="refresh" type="button">Refresh</button>
+        <button id="refresh" type="button">Refresh 更新</button>
       </div>
 
-      <p id="message" role="status">Connecting to the flight feed…</p>
+      <p id="message" role="status">Connecting to the data feed</p>
 
       <div class="table-wrap" tabindex="0" aria-label="Departure results">
         <table aria-label="Scheduled departures in Hong Kong Time">
           <thead>
             <tr>
-              <th scope="col">Scheduled</th>
-              <th scope="col">Flight</th>
-              <th scope="col">Destination</th>
-              <th scope="col">Gate</th>
-              <th scope="col">Status</th>
+              <th scope="col">Scheduled 原定時間</th>
+              <th scope="col">Flight 航班編號</th>
+              <th scope="col">Destination 目的地</th>
+              <th scope="col">Gate 閘口</th>
+              <th scope="col">Status 現況</th>
             </tr>
           </thead>
           <tbody id="flights"></tbody>
@@ -218,14 +221,16 @@
     </section>
 
     <footer>
-      <p>
-        Information is obtained from DATA.GOV.HK and is for reference only.
-        Please check the latest information at the airport or on the
-        <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page">official airport website</a>.
-      </p>
-      <a class="whatsapp" href="https://wa.me/447742952084" target="_blank" rel="noopener">
-        Contact Us
-      </a>
+<p>
+    Information is obtained from DATA.GOV.HK and is for reference only. </p><p>
+    Please check the latest information at the airport or on the
+    <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener">official airport website</a>.
+	所有信息僅供參考。請在機場查看最新信息或訪問
+    <a href="https://www.hongkongairport.com/tc/flights/departures/passenger.page" target="_blank" rel="noopener">機場官方網站</a>
+</p>
+<a class="whatsapp" href="https://wa.me/447742952084" target="_blank" rel="noopener">
+    Contact Us
+</a>
     </footer>
 
     <noscript>Enable JavaScript to load the departure board.</noscript>
