@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CX HKG Departures</title>
+  <title>CX & UO HKG Departures</title>
   <style>
     :root {
       color-scheme: light;
@@ -42,6 +42,24 @@
       background: #004b49;
       color: white;
     }
+
+header {
+    background-image: linear-gradient(45deg, transparent 50%, #6F2C91 30%);
+    background-position: top right;
+    background-size: clamp(80px, 15vw, 300px) clamp(80px, 15vw, 300px);
+    background-repeat: no-repeat;
+}
+
+    .airline-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .airline-filters button {
+      background: white;
+      color: #004b49;
+      font-weight: 650;
+    }
+    .airline-filters button[aria-pressed="true"] { background: #006564; color: white; }
+    .airline-filters button[data-airline="UO"][aria-pressed="true"] { background: #6F2C91; }
+    #flights tr[data-airline="CX"] { background: #c1dbdb; }
+    #flights tr[data-airline="UO"] { background: #dec7eb; }
 
     header p { margin: 0; color: #daefeb; }
 
@@ -185,13 +203,18 @@
   <main>
     <header>
       <p id="date"></p>
-      <h1>CX Departures from HKG</h1>
+      <h1>CX &amp; UO Departures from HKG</h1>
 	  <p>Today's Passenger Flights Only; Codeshare Flights Excluded.</p>
 
     </header>
 
-    <section aria-label="Cathay Pacific departure board">
+    <section aria-label="Cathay Pacific and HK Express departure board">
       <div class="controls">
+        <div class="airline-filters" role="group" aria-label="Filter by airline">
+          <button type="button" data-airline="all" aria-pressed="true">CX+UO</button>
+          <button type="button" data-airline="CX" aria-pressed="false">CX Only</button>
+          <button type="button" data-airline="UO" aria-pressed="false">UO Only</button>
+        </div>
         <label>
           Find a flight 搜尋航班
           <input id="search" type="search" placeholder="Flight number, destination IATA code or gate 搜尋航班、目的地代碼或閘口">
@@ -470,18 +493,28 @@
       });
     }
 
+    const airlineButtons = document.querySelectorAll('.airline-filters button');
+    let selectedAirline = 'all';
+
+    function airlineCode(number) {
+      return String(number ?? '').trim().slice(0, 2).toUpperCase();
+    }
+
     function render() {
       renderAirportUpdate();
 
       const normalize = value => String(value ?? '').toUpperCase().replace(/\s/g, '');
       const query = normalize(search.value);
       const rows = board?.flights ?? [];
-      const matches = rows.filter(row => [row.number, row.destination, row.gate]
-        .some(value => normalize(value).includes(query)));
+      const matches = rows.filter(row =>
+        (selectedAirline === 'all' || airlineCode(row.number) === selectedAirline) &&
+        [row.number, row.destination, row.gate].some(value => normalize(value).includes(query))
+      );
       const fragment = document.createDocumentFragment();
 
       for (const row of matches) {
         const tr = document.createElement('tr');
+        tr.dataset.airline = airlineCode(row.number);
 
         const radarUrl = flightRadarUrl(row.number);
         tr.insertCell().textContent = row.time || '—';
@@ -569,6 +602,15 @@ notice = updatedAt
 
     refresh.addEventListener('click', load);
     search.addEventListener('input', render);
+    for (const button of airlineButtons) {
+      button.addEventListener('click', () => {
+        selectedAirline = button.dataset.airline;
+        for (const filter of airlineButtons) {
+          filter.setAttribute('aria-pressed', String(filter === button));
+        }
+        render();
+      });
+    }
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) load();
     });
