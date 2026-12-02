@@ -163,10 +163,12 @@
     }
 
     .contact-btn:hover { background: #e0f9e9; }
-	
+
     noscript { color: white; }
 
     .gate-value { white-space: nowrap; }
+    .gate-cancelled { color: #b42318; font-weight: 700; }
+    .gate-delayed { color: #0b5cab; font-weight: 700; }
 
     @media (max-width: 600px) {
       .destination-name { display: none; }
@@ -218,8 +220,7 @@
       <p id="date"></p>
       <h1>Hong Kong Airport Departures</h1>
       <p>CPA (CX) and HKE (UO) flights only</p>
-	  <p>Today's Passenger Flights Only; Codeshare Flights Excluded.</p>
-
+      <p>Today's Passenger Flights Only; Codeshare Flights Excluded.</p>
     </header>
 
     <section aria-label="Cathay Pacific and HK Express departure board">
@@ -281,8 +282,7 @@
   </dialog>
 
   <!-- IATA airport names from the public-domain OurAirports dataset (ourairports.com/data/). -->
- 
-<script type="application/json" id="airport-names">
+  <script type="application/json" id="airport-names">
 {
   "ADL": "Adelaide 阿德萊德",
   "AKL": "Auckland 奧克蘭",
@@ -393,11 +393,8 @@
   "YYZ": "Toronto 多倫多",
   "ZRH": "Zurich 蘇黎世"
 }
-</script>
+  </script>
 
-
-  
-  
   <script>
     const api = 'https://cathay-hkg-departures.hugohim.workers.dev/api/departures';
     const zone = 'Asia/Hong_Kong';
@@ -563,13 +560,26 @@
         tr.insertCell().textContent = row.time || '—';
         tr.insertCell().append(flightLink(row.number || '—', radarUrl, row.number));
         renderDestination(tr.insertCell(), row.destination);
+
+        const status = String(row.status ?? '').trim();
+        const isCancelled = /^cancelled$/i.test(status);
+        const isDelayed = /est at\s/i.test(status);
+
         const gateCell = tr.insertCell();
         gateCell.className = 'gate-value';
-        gateCell.textContent = formatGate(row.gate);
+
+        if (isCancelled) {
+          gateCell.textContent = 'Cancelled';
+          gateCell.classList.add('gate-cancelled');
+        } else {
+          gateCell.textContent = formatGate(row.gate);
+          if (isDelayed) {
+            gateCell.classList.add('gate-delayed');
+          }
+        }
 
         const statusCell = tr.insertCell();
         statusCell.hidden = true;
-        const status = String(row.status ?? '').trim();
 
         if (/^dep\b/i.test(status)) {
           const badge = flightLink(status, radarUrl, row.number);
@@ -617,11 +627,11 @@
         board = data;
         refreshFailed = false;
 
-const updatedAt = formatTimestamp(data.updatedAt);
-notice = updatedAt
-  ? `Data Last Updated: ${updatedAt}`
-  : 'Last Updated: Unavailable';
-  
+        const updatedAt = formatTimestamp(data.updatedAt);
+        notice = updatedAt
+          ? `Data Last Updated: ${updatedAt}`
+          : 'Last Updated: Unavailable';
+
         if (!data.flights.length) notice += ' · No CX departures reported';
       } catch (error) {
         refreshFailed = true;
@@ -667,3 +677,4 @@ notice = updatedAt
   </script>
 </body>
 </html>
+```[cite: 2]
