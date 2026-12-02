@@ -168,7 +168,8 @@
 
     .gate-value { white-space: nowrap; }
     .gate-cancelled { color: #b42318; font-weight: 700; }
-    .gate-delayed { color: #0b5cab; font-weight: 700; }
+    .gate-late-dep { color: #b42318; font-weight: 700; }
+    .gate-delayed { color: #d97706; font-weight: 700; }
 
     @media (max-width: 600px) {
       .destination-name { display: none; }
@@ -533,6 +534,26 @@
       return gate;
     }
 
+    function parseMinutes(timeStr) {
+      const match = String(timeStr ?? '').match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (!match) return null;
+      return Number(match[1]) * 60 + Number(match[2]);
+    }
+
+    function isLateDeparture(scheduledStr, statusStr) {
+      if (!/\bdep\b/i.test(statusStr)) return false;
+      const schedMins = parseMinutes(scheduledStr);
+      const depMatch = String(statusStr).match(/\bdep\s+([01]?\d|2[0-3]):([0-5]\d)\b/i);
+      if (schedMins === null || !depMatch) return false;
+
+      const depMins = Number(depMatch[1]) * 60 + Number(depMatch[2]);
+      let diff = depMins - schedMins;
+      if (diff < -720) {
+        diff += 1440; // Rollover past midnight (e.g., scheduled 23:50, departed 00:20)
+      }
+      return diff > 20;
+    }
+
     const airlineButtons = document.querySelectorAll('.airline-filters button');
     let selectedAirline = 'all';
 
@@ -563,7 +584,8 @@
 
         const status = String(row.status ?? '').trim();
         const isCancelled = /^cancelled$/i.test(status);
-        const isDelayed = /est at\s/i.test(status);
+        const isLateDep = isLateDeparture(row.time, status);
+        const isDelayed = /est at\b/i.test(status);
 
         const gateCell = tr.insertCell();
         gateCell.className = 'gate-value';
@@ -573,7 +595,9 @@
           gateCell.classList.add('gate-cancelled');
         } else {
           gateCell.textContent = formatGate(row.gate);
-          if (isDelayed) {
+          if (isLateDep) {
+            gateCell.classList.add('gate-late-dep');
+          } else if (isDelayed) {
             gateCell.classList.add('gate-delayed');
           }
         }
@@ -677,4 +701,3 @@
   </script>
 </body>
 </html>
-```[cite: 2]
