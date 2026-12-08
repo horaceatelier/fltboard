@@ -504,6 +504,13 @@
       day: '2-digit'
     });
 
+    const timeFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+
     const updateFormat = new Intl.DateTimeFormat('en-GB', {
       timeZone: zone,
       day: 'numeric',
@@ -534,8 +541,8 @@
     let notice = '';
     let refreshFailed = false;
 
-    function hongKongDate() {
-      const parts = Object.fromEntries(dayFormat.formatToParts(new Date())
+    function hongKongDate(now = new Date()) {
+      const parts = Object.fromEntries(dayFormat.formatToParts(now)
         .map(({type, value}) => [type, value]));
       return [parts.year, parts.month, parts.day].join('-');
     }
@@ -657,7 +664,26 @@
       return diff;
     }
 
-    function classifyFlight(row) {
+    function getElapsedFromScheduled(scheduledStr, boardDate) {
+      const schedMins = parseMinutes(scheduledStr);
+      if (schedMins === null) return null;
+
+      const now = new Date();
+      const todayStr = hongKongDate(now);
+      const nowMins = parseMinutes(timeFormat.format(now));
+      if (nowMins === null) return null;
+
+      let dayDiff = 0;
+      if (boardDate && /^\d{4}-\d{2}-\d{2}$/.test(boardDate) && todayStr !== boardDate) {
+        dayDiff = Math.round(
+          (Date.parse(`${todayStr}T00:00:00Z`) - Date.parse(`${boardDate}T00:00:00Z`)) / 86400000
+        );
+      }
+
+      return dayDiff * 1440 + (nowMins - schedMins);
+    }
+
+    function classifyFlight(row, boardDate) {
       const status = String(row.status ?? '').trim();
 
       if (/\bcancelled\b/i.test(status)) {
@@ -668,6 +694,15 @@
       if (depMatch) {
         const delayMins = getDelayMinutes(row.time, `${depMatch[1]}:${depMatch[2]}`);
         return delayMins !== null && delayMins >= 30 ? 'departed-late' : 'departed-ontime';
+      }
+
+      if (/^dep\b/i.test(status)) {
+        return 'departed-ontime';
+      }
+
+      const elapsedMins = getElapsedFromScheduled(row.time, boardDate);
+      if (elapsedMins !== null && elapsedMins >= 30) {
+        return 'scheduled-late';
       }
 
       const estMatch = status.match(/\best(?:\s+at)?\s+([01]?\d|2[0-3]):([0-5]\d)\b/i);
@@ -703,7 +738,7 @@
       };
 
       for (const row of airlineRows) {
-        counts[classifyFlight(row)] += 1;
+        counts[classifyFlight(row, board.date)] += 1;
       }
 
       statEls.depOntime.textContent = String(counts['departed-ontime']);
@@ -741,7 +776,7 @@
         renderDestination(tr.insertCell(), row.destination);
 
         const status = String(row.status ?? '').trim();
-        const category = classifyFlight(row);
+        const category = classifyFlight(row, board?.date);
 
         const gateCell = tr.insertCell();
         gateCell.className = 'gate-value';
@@ -859,3 +894,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]
