@@ -219,43 +219,33 @@
     .gate-cell-inner {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       vertical-align: middle;
     }
 
-    /* CX/CPA 正方形 icon：綠(#026a6d) 灰(#bbccd6) 0.5s 閃燈 */
-    @keyframes cx-square-flash {
-      0%, 45% { background-color: #026a6d; }
-      55%, 100% { background-color: #bbccd6; }
-    }
-
+    /* CX/CPA 大正方形 icon：綠(#026a6d) */
     .airline-icon-cx {
       flex: 0 0 auto;
-      width: 10px;
-      height: 10px;
-      border-radius: 1px;
+      width: 15px;
+      height: 15px;
+      border-radius: 2px;
       display: inline-block;
-      animation: cx-square-flash 0.5s infinite alternate;
+      background-color: #026a6d;
     }
 
-    /* UO/HKE 正方形 icon：紫(#702b91) 淺藍(#21b9da) 0.5s 閃燈 */
-    @keyframes uo-square-flash {
-      0%, 45% { background-color: #702b91; }
-      55%, 100% { background-color: #21b9da; }
-    }
-
+    /* UO/HKE 大正方形 icon：紫(#702b91) */
     .airline-icon-uo {
       flex: 0 0 auto;
-      width: 10px;
-      height: 10px;
-      border-radius: 1px;
+      width: 15px;
+      height: 15px;
+      border-radius: 2px;
       display: inline-block;
-      animation: uo-square-flash 0.5s infinite alternate;
+      background-color: #702b91;
     }
 
-    /* Boarding Soon, Boarding, Final Call 圓形 icon：鮮紅色(#ff0000) 白色(#ffffff) 0.5s 閃燈 */
+    /* Boarding Soon, Boarding, Final Call 圓形 icon：淺綠色(#4ade80) 白色(#ffffff) 0.5s 閃燈 */
     @keyframes boarding-circle-flash {
-      0%, 45% { background-color: #ff0000; }
+      0%, 45% { background-color: #4ade80; }
       55%, 100% { background-color: #ffffff; }
     }
 
@@ -329,18 +319,19 @@
       }
       #flights td .airport-code {
         min-height: 24px;
-        padding: 1px 5px;
+        padding: 1px 6px;
       }
     }
     .flight-link { color: inherit; text-underline-offset: 3px; }
     .airport-code {
       min-height: 28px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border: 0;
       border-radius: 5px;
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       font-weight: 650;
+      letter-spacing: 0.16em;
       text-decoration: underline;
       text-underline-offset: 3px;
     }
