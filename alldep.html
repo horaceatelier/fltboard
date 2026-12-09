@@ -253,15 +253,6 @@
       vertical-align: middle;
     }
 
-    /* 大正方形 airline icon */
-    .airline-icon {
-      flex: 0 0 auto;
-      width: 15px;
-      height: 15px;
-      border-radius: 2px;
-      display: inline-block;
-    }
-
     /* Boarding Soon, Boarding, Final Call 圓形 icon：淺綠色(#4ade80) 白色(#ffffff) 0.5s 閃燈 */
     @keyframes boarding-circle-flash {
       0%, 45% { background-color: #4ade80; }
@@ -358,7 +349,11 @@
       }
     }
 
-    .flight-link { color: inherit; text-underline-offset: 3px; }
+    .flight-link {
+      color: inherit;
+      letter-spacing: 0.16em;
+      text-underline-offset: 3px;
+    }
     .airport-code {
       min-height: 28px;
       padding: 2px 7px;
@@ -652,39 +647,6 @@
     const api = 'https://hkg-all-departures.hugohim.workers.dev/api/departures';
     const zone = 'Asia/Hong_Kong';
 
-    const AIRLINE_ICON_COLORS = {
-      CX: '#026a6d',
-      CPA: '#026a6d',
-      UO: '#702b91',
-      HKE: '#702b91',
-      HX: '#dd1d46',
-      CRK: '#dd1d46',
-      HB: '#22bcb9',
-      HGB: '#22bcb9',
-      MU: '#dd0216',
-      CES: '#dd0216',
-      '5J': '#f3db14',
-      CEB: '#f3db14',
-      CA: '#dd0216',
-      CCA: '#dd0216',
-      BR: '#00A64F',
-      EVA: '#00A64F',
-      CI: '#CB5D6D',
-      CAL: '#CB5D6D',
-      UA: '#002244',
-      UAL: '#002244',
-      TG: '#370E62',
-      THA: '#370E62',
-      SQ: '#FCB130',
-      SIA: '#FCB130',
-      PR: '#EE2A29',
-      PAL: '#EE2A29',
-      NH: '#0B318F',
-      ANA: '#0B318F',
-      KE: '#53AAE2',
-      KAL: '#53AAE2'
-    };
-
     const dayFormat = new Intl.DateTimeFormat('en-CA', {
       timeZone: zone,
       year: 'numeric',
@@ -757,6 +719,12 @@
     const airportDialog = document.getElementById('airport-dialog');
     const airportCodeTitle = document.getElementById('airport-code-title');
     const airportName = document.getElementById('airport-name');
+
+    function formatFlightNumber(number) {
+      const cleaned = String(number ?? '').trim().toUpperCase().replace(/\s+/g, '');
+      const match = cleaned.match(/^([A-Z]{2}|[A-Z\d]\d|\d[A-Z])(\d+[A-Z]?)$/);
+      return match ? `${match[1]} ${match[2]}` : (String(number ?? '').trim() || '—');
+    }
 
     function flightRadarUrl(number) {
       const code = String(number ?? '').replace(/\s+/g, '').toLowerCase();
@@ -900,12 +868,6 @@
       return /\b(?:boarding\s+soon|boarding|final\s+call)\b/i.test(String(statusStr ?? '').trim());
     }
 
-    function getAirlineIconColor(row) {
-      const prefix = String(row.number ?? '').trim().slice(0, 2).toUpperCase();
-      const icao = String(row.airline ?? '').trim().toUpperCase();
-      return AIRLINE_ICON_COLORS[prefix] || AIRLINE_ICON_COLORS[icao] || '';
-    }
-
     function renderSummary(allRows) {
       if (!board) {
         for (const el of Object.values(statEls)) el.textContent = '—';
@@ -948,22 +910,14 @@
 
       for (const row of matches) {
         const tr = document.createElement('tr');
-        const iconColor = getAirlineIconColor(row);
-
+        const displayFlight = formatFlightNumber(row.number);
         const radarUrl = flightRadarUrl(row.number);
         tr.insertCell().textContent = row.time || '—';
 
         const flightCell = tr.insertCell();
         const flightWrap = document.createElement('span');
         flightWrap.className = 'flight-cell-inner';
-        if (iconColor) {
-          const sq = document.createElement('span');
-          sq.className = 'airline-icon';
-          sq.style.backgroundColor = iconColor;
-          sq.setAttribute('aria-hidden', 'true');
-          flightWrap.append(sq);
-        }
-        flightWrap.append(flightLink(row.number || '—', radarUrl, row.number));
+        flightWrap.append(flightLink(displayFlight, radarUrl, displayFlight));
         flightCell.append(flightWrap);
 
         renderDestination(tr.insertCell(), row.destination);
@@ -1008,7 +962,7 @@
         statusCell.hidden = true;
 
         if (/^dep\b/i.test(status)) {
-          const badge = flightLink(status, radarUrl, row.number);
+          const badge = flightLink(status, radarUrl, displayFlight);
           badge.classList.add('badge', 'departed');
           statusCell.append(badge);
         }
@@ -1094,4 +1048,4 @@
   </script>
 </body>
 </html>
-
+```[cite: 6]
