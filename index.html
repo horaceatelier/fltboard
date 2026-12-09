@@ -63,8 +63,17 @@
     }
     .airline-filters button[aria-pressed="true"] { background: #006564; color: white; }
     .airline-filters button[data-airline="UO"][aria-pressed="true"] { background: #6F2C91; }
-    #flights tr[data-airline="CX"] { background: #c1dbdb; }
-    #flights tr[data-airline="UO"] { background: #dec7eb; }
+
+    /* 緊密每行高度 + 藍(#0f1094)、黑相間顏色 + 白色文字 */
+    #flights tr:nth-child(odd) {
+      background: #0f1094;
+      color: #ffffff;
+    }
+
+    #flights tr:nth-child(even) {
+      background: #000000;
+      color: #ffffff;
+    }
 
     header p { margin: 0; color: #daefeb; }
 
@@ -184,9 +193,14 @@
     th { background: #f1f7f5; font-size: 12px; }
 
     #flights td {
+      padding: 5px 10px;
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
       font-family: 'DotGothic16', system-ui, sans-serif;
-      font-size: 17px;
+      font-size: 16px;
+      line-height: 1.2;
       letter-spacing: 0.02em;
+      vertical-align: middle;
     }
 
     #flights td button,
@@ -199,6 +213,59 @@
       white-space: nowrap;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+    }
+
+    .flight-cell-inner,
+    .gate-cell-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      vertical-align: middle;
+    }
+
+    /* CX/CPA 正方形 icon：綠(#026a6d) 灰(#bbccd6) 0.5s 閃燈 */
+    @keyframes cx-square-flash {
+      0%, 45% { background-color: #026a6d; }
+      55%, 100% { background-color: #bbccd6; }
+    }
+
+    .airline-icon-cx {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 1px;
+      display: inline-block;
+      animation: cx-square-flash 0.5s infinite alternate;
+    }
+
+    /* UO/HKE 正方形 icon：紫(#702b91) 淺藍(#21b9da) 0.5s 閃燈 */
+    @keyframes uo-square-flash {
+      0%, 45% { background-color: #702b91; }
+      55%, 100% { background-color: #21b9da; }
+    }
+
+    .airline-icon-uo {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 1px;
+      display: inline-block;
+      animation: uo-square-flash 0.5s infinite alternate;
+    }
+
+    /* Boarding Soon, Boarding, Final Call 圓形 icon：鮮紅色(#ff0000) 白色(#ffffff) 0.5s 閃燈 */
+    @keyframes boarding-circle-flash {
+      0%, 45% { background-color: #ff0000; }
+      55%, 100% { background-color: #ffffff; }
+    }
+
+    .boarding-icon {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      animation: boarding-circle-flash 0.5s infinite alternate;
     }
 
     .badge {
@@ -238,8 +305,8 @@
 
     .gate-value { white-space: nowrap; }
     .gate-dep-ontime { color: #15ab4c; font-weight: 700; }
-    .gate-dep-late { color: #e00000; font-weight: 700; }
-    .gate-cancelled { color: #e00000; font-weight: 700; }
+    .gate-dep-late { color: #ff2a2a; font-weight: 700; }
+    .gate-cancelled { color: #ff2a2a; font-weight: 700; }
 
     @keyframes gate-flash-warn {
       0%, 45% { color: #ff6a00; }
@@ -256,15 +323,23 @@
       .destination-name { display: none; }
       .reminder { font-size: 13px; }
       th, td { padding: 9px 7px; }
-      #flights td { font-size: 15px; }
+      #flights td {
+        padding: 4px 6px;
+        font-size: 15px;
+      }
+      #flights td .airport-code {
+        min-height: 24px;
+        padding: 1px 5px;
+      }
     }
     .flight-link { color: inherit; text-underline-offset: 3px; }
     .airport-code {
-      min-height: 32px;
-      padding: 3px 6px;
+      min-height: 28px;
+      padding: 2px 6px;
       border: 0;
-      background: #e7f3ef;
-      color: #004b49;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
       font-weight: 650;
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -731,6 +806,10 @@
       return 'scheduled-ontime';
     }
 
+    function isBoardingStatus(statusStr) {
+      return /\b(?:boarding\s+soon|boarding|final\s+call)\b/i.test(String(statusStr ?? '').trim());
+    }
+
     const airlineButtons = document.querySelectorAll('.airline-filters button');
     let selectedAirline = 'all';
 
@@ -783,11 +862,29 @@
 
       for (const row of matches) {
         const tr = document.createElement('tr');
-        tr.dataset.airline = airlineCode(row.number);
+        const code = airlineCode(row.number);
+        tr.dataset.airline = code;
 
         const radarUrl = flightRadarUrl(row.number);
         tr.insertCell().textContent = row.time || '—';
-        tr.insertCell().append(flightLink(row.number || '—', radarUrl, row.number));
+
+        const flightCell = tr.insertCell();
+        const flightWrap = document.createElement('span');
+        flightWrap.className = 'flight-cell-inner';
+        if (code === 'CX') {
+          const sq = document.createElement('span');
+          sq.className = 'airline-icon-cx';
+          sq.setAttribute('aria-hidden', 'true');
+          flightWrap.append(sq);
+        } else if (code === 'UO') {
+          const sq = document.createElement('span');
+          sq.className = 'airline-icon-uo';
+          sq.setAttribute('aria-hidden', 'true');
+          flightWrap.append(sq);
+        }
+        flightWrap.append(flightLink(row.number || '—', radarUrl, row.number));
+        flightCell.append(flightWrap);
+
         renderDestination(tr.insertCell(), row.destination);
 
         const status = String(row.status ?? '').trim();
@@ -796,19 +893,35 @@
         const gateCell = tr.insertCell();
         gateCell.className = 'gate-value';
 
+        const gateWrap = document.createElement('span');
+        gateWrap.className = 'gate-cell-inner';
+
         if (category === 'cancelled') {
-          gateCell.textContent = 'Cancelled';
-          gateCell.classList.add('gate-cancelled');
+          const textSpan = document.createElement('span');
+          textSpan.textContent = 'Cancelled';
+          textSpan.className = 'gate-cancelled';
+          gateWrap.append(textSpan);
         } else {
-          gateCell.textContent = formatGate(row.gate);
-          if (category === 'departed-ontime') {
-            gateCell.classList.add('gate-dep-ontime');
-          } else if (category === 'departed-late') {
-            gateCell.classList.add('gate-dep-late');
-          } else if (category === 'scheduled-late') {
-            gateCell.classList.add('gate-est-late');
+          if (isBoardingStatus(status)) {
+            const dot = document.createElement('span');
+            dot.className = 'boarding-icon';
+            dot.setAttribute('aria-hidden', 'true');
+            gateWrap.append(dot);
           }
+
+          const gateText = document.createElement('span');
+          gateText.textContent = formatGate(row.gate);
+          if (category === 'departed-ontime') {
+            gateText.className = 'gate-dep-ontime';
+          } else if (category === 'departed-late') {
+            gateText.className = 'gate-dep-late';
+          } else if (category === 'scheduled-late') {
+            gateText.className = 'gate-est-late';
+          }
+          gateWrap.append(gateText);
         }
+
+        gateCell.append(gateWrap);
 
         const statusCell = tr.insertCell();
         statusCell.hidden = true;
@@ -909,4 +1022,4 @@
   </script>
 </body>
 </html>
-```[cite: 2]
+```[cite: 3]
