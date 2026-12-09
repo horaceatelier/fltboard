@@ -18,7 +18,6 @@
       font: 16px/1.5 system-ui, sans-serif;
       color: #183532;
       background: #006564;
-      --reminder-height: 41px;
     }
 
     * { box-sizing: border-box; }
@@ -41,7 +40,6 @@
       font-size: 14px;
     }
 
-    .reminder strong { color: #c9f3e7; }
     .reminder a, footer a { color: inherit; text-underline-offset: 3px; }
 
     header {
@@ -87,13 +85,14 @@
 
     section {
       margin-top: 18px;
+      overflow: hidden;
       border: 1px solid #d4e3de;
       border-radius: 16px;
       background: white;
     }
 
-    section:not(.board-section) {
-      overflow: hidden;
+    section.board-section {
+      overflow: visible;
     }
 
     .delay-summary {
@@ -154,10 +153,10 @@
       }
     }
 
-    /* Merged sticky Search + Data Last Updated bar */
-    .board-controls {
+    /* Merged sticky bar: airline filters + search bar + data last updated + refresh on same row */
+    .sticky-toolbar {
       position: sticky;
-      top: var(--reminder-height);
+      top: var(--reminder-height, 41px);
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
@@ -172,7 +171,7 @@
 
     .search-group {
       display: flex;
-      flex: 1 1 320px;
+      flex: 1 1 240px;
       align-items: center;
       gap: 8px;
       min-width: 0;
@@ -181,7 +180,7 @@
     .search-label {
       flex: 0 0 auto;
       font-size: 14px;
-      font-weight: 650;
+      font-weight: 700;
       white-space: nowrap;
       color: #183532;
     }
@@ -190,20 +189,6 @@
       flex: 1 1 auto;
       min-width: 0;
     }
-
-    #message {
-      flex: 0 1 auto;
-      margin: 0;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: #e7f3ef;
-      color: #183532;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    #message.error { background: #fff0d7; color: #674310; }
 
     input, button, .contact-btn {
       min-height: 40px;
@@ -218,6 +203,19 @@
     button:disabled { opacity: .6; cursor: wait; }
     :focus-visible { outline: 3px solid #56bcad; outline-offset: 3px; }
 
+    #message {
+      flex: 0 1 auto;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #e7f3ef;
+      color: #183532;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    #message.error { background: #fff0d7; color: #674310; }
     .table-wrap {
       overflow-x: auto;
       border-radius: 0 0 16px 16px;
@@ -344,7 +342,7 @@
     }
 
     @media (max-width: 720px) {
-      .board-controls {
+      .sticky-toolbar {
         padding: 10px 12px;
       }
       .search-label {
@@ -372,7 +370,11 @@
         padding: 1px 6px;
       }
     }
-    .flight-link { color: inherit; text-underline-offset: 3px; }
+    .flight-link {
+      color: inherit;
+      letter-spacing: 0.16em;
+      text-underline-offset: 3px;
+    }
     .airport-code {
       min-height: 28px;
       padding: 2px 7px;
@@ -406,7 +408,6 @@
 </head>
 <body>
   <aside class="reminder" id="top-reminder" aria-label="Flight information reminder">
-    <strong id="airport-update" role="status">Checking airport update time…</strong>
     <span>
       All information is for reference only. Please check the latest information at the airport or on the
       <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.
@@ -451,7 +452,12 @@
     </section>
 
     <section class="board-section" aria-label="Cathay Pacific and HK Express departure board">
-      <div class="board-controls">
+      <div class="sticky-toolbar">
+        <div class="airline-filters" role="group" aria-label="Filter by airline">
+          <button type="button" data-airline="all" aria-pressed="true">CX + UO</button>
+          <button type="button" data-airline="CX" aria-pressed="false">CX only</button>
+          <button type="button" data-airline="UO" aria-pressed="false">UO only</button>
+        </div>
         <div class="search-group">
           <label class="search-label" for="search">Find a flight 搜尋航班</label>
           <input id="search" type="search" placeholder="Flight number, destination IATA code or gate 搜尋航班、目的地代碼或閘口">
@@ -646,7 +652,6 @@
     });
 
     const topReminder = document.getElementById('top-reminder');
-    const airportUpdate = document.getElementById('airport-update');
     const date = document.getElementById('date');
     const search = document.getElementById('search');
     const refresh = document.getElementById('refresh');
@@ -691,30 +696,16 @@
         : '';
     }
 
-    function renderAirportUpdate() {
-      const updatedAt = formatTimestamp(board?.updatedAt);
-      let label;
-
-      if (updatedAt) {
-        label = refreshFailed
-          ? `Previous results · Data Last Updated: ${updatedAt}`
-          : `Data Last Updated: ${updatedAt}`;
-      } else if (refresh.disabled && !board) {
-        label = 'Checking last updated time';
-      } else {
-        label = 'Last Updated: Unavailable';
-      }
-
-      if (airportUpdate.textContent !== label) {
-        airportUpdate.textContent = label;
-      }
-      syncStickyOffset();
-    }
-
     const airportNames = JSON.parse(document.getElementById('airport-names').textContent);
     const airportDialog = document.getElementById('airport-dialog');
     const airportCodeTitle = document.getElementById('airport-code-title');
     const airportName = document.getElementById('airport-name');
+
+    function formatFlightNumber(number) {
+      const cleaned = String(number ?? '').trim().toUpperCase().replace(/\s+/g, '');
+      const match = cleaned.match(/^([A-Z]{2}|[A-Z\d]\d|\d[A-Z])(\d+[A-Z]?)$/);
+      return match ? `${match[1]} ${match[2]}` : (String(number ?? '').trim() || '—');
+    }
 
     function flightRadarUrl(number) {
       const code = String(number ?? '').replace(/\s+/g, '').toLowerCase();
@@ -892,7 +883,7 @@
     }
 
     function render() {
-      renderAirportUpdate();
+      syncStickyOffset();
 
       const normalize = value => String(value ?? '').toUpperCase().replace(/\s/g, '');
       const query = normalize(search.value);
@@ -913,6 +904,7 @@
         const code = airlineCode(row.number);
         tr.dataset.airline = code;
 
+        const displayFlight = formatFlightNumber(row.number);
         const radarUrl = flightRadarUrl(row.number);
         tr.insertCell().textContent = row.time || '—';
 
@@ -930,7 +922,7 @@
           sq.setAttribute('aria-hidden', 'true');
           flightWrap.append(sq);
         }
-        flightWrap.append(flightLink(row.number || '—', radarUrl, row.number));
+        flightWrap.append(flightLink(displayFlight, radarUrl, displayFlight));
         flightCell.append(flightWrap);
 
         renderDestination(tr.insertCell(), row.destination);
@@ -975,7 +967,7 @@
         statusCell.hidden = true;
 
         if (/^dep\b/i.test(status)) {
-          const badge = flightLink(status, radarUrl, row.number);
+          const badge = flightLink(status, radarUrl, displayFlight);
           badge.classList.add('badge', 'departed');
           statusCell.append(badge);
         }
