@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hong Kong Airport Departures | All Airlines</title>
+  <meta name="description" content="Check today's passenger departures from Hong Kong International Airport (HKG). Search flight times, destinations and gates. All data is for reference only.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hong Kong Airport Departures | All Airlines">
+  <meta property="og:description" content="Search today's passenger departures from HKG by flight number, airport code or gate.">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #183532;
+      background: #006564;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1100px, 100% - 28px); margin: 24px auto 40px; }
+
+    .reminder {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #5a9994;
+      background: #003f3e;
+      color: white;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .reminder a, footer a { color: inherit; text-underline-offset: 3px; }
+
+    header {
+      padding: clamp(24px, 5vw, 52px);
+      border: 1px solid #498d88;
+      border-radius: 20px;
+      background: #004b49;
+      color: white;
+      background-image: linear-gradient(45deg, transparent 50%, #6F2C91 50%);
+      background-position: top right;
+      background-size: clamp(48px, 9vw, 110px) clamp(48px, 9vw, 110px);
+      background-repeat: no-repeat;
+    }
+
+    /* 緊密每行高度 + 藍(#0f1094)、黑相間顏色 + 白色文字 */
+    #flights tr:nth-child(odd) {
+      background: #0f1094;
+      color: #ffffff;
+    }
+
+    #flights tr:nth-child(even) {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    header p { margin: 0; color: #daefeb; }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(30px, 6vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+
+    section {
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid #d4e3de;
+      border-radius: 16px;
+      background: white;
+    }
+
+    section.board-section {
+      overflow: visible;
+    }
+
+    .delay-summary {
+      padding: 14px 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .summary-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid #d4e3de;
+      border-radius: 10px;
+      background: #f6faf9;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.3;
+      color: #365652;
+    }
+
+    .summary-count {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: #004b49;
+    }
+
+    .summary-card.stat-dep-ontime .summary-count { color: #0ee35c; }
+    .summary-card.stat-dep-late .summary-count { color: #e00000; }
+    .summary-card.stat-sched-ontime .summary-count { color: #006564; }
+    .summary-card.stat-sched-late .summary-count { color: #ff6a00; }
+    .summary-card.stat-cancelled .summary-count { color: #e00000; }
+    .summary-card.stat-total {
+      background: #e7f3ef;
+      border-color: #a8bfba;
+    }
+
+    @media (max-width: 860px) {
+      .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Merged sticky Search + Data Last Updated bar */
+    .sticky-toolbar {
+      position: sticky;
+      top: var(--reminder-height, 41px);
+      z-index: 20;
+      padding: 12px 16px;
+      border-bottom: 1px solid #d4e3de;
+      border-radius: 16px 16px 0 0;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 45, 44, 0.12);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+    }
+
+    .search-group {
+      display: flex;
+      flex: 1 1 340px;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .search-label {
+      flex: 0 0 auto;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #183532;
+    }
+
+    .search-group input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #message {
+      flex: 0 1 auto;
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #e7f3ef;
+      color: #183532;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    #message.error {
+      background: #fff0d7;
+      color: #674310;
+    }
+
+    input, button, .contact-btn {
+      min-height: 40px;
+      padding: 7px 12px;
+      border: 1px solid #a8bfba;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    input { min-width: 0; }
+    button { background: #006564; color: white; cursor: pointer; font-weight: 650; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #56bcad; outline-offset: 3px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 0 0 16px 16px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; border-top: 1px solid #e1eae7; text-align: left; }
+    th { background: #f1f7f5; font-size: 12px; border-top: 0; }
+
+    #flights td {
+      padding: 5px 10px;
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: 'DotGothic16', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      vertical-align: middle;
+    }
+
+    #flights td button,
+    #flights td input,
+    #flights td select {
+      font-family: inherit;
+    }
+
+    td:first-child, td:nth-child(2) {
+      white-space: nowrap;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flight-cell-inner,
+    .gate-cell-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      vertical-align: middle;
+    }
+
+    /* 大正方形 airline icon */
+    .airline-icon {
+      flex: 0 0 auto;
+      width: 15px;
+      height: 15px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Boarding Soon, Boarding, Final Call 圓形 icon：淺綠色(#4ade80) 白色(#ffffff) 0.5s 閃燈 */
+    @keyframes boarding-circle-flash {
+      0%, 45% { background-color: #4ade80; }
+      55%, 100% { background-color: #ffffff; }
+    }
+
+    .boarding-icon {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      animation: boarding-circle-flash 0.5s infinite alternate;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #edf2f1;
+    }
+
+    .departed { background: #e7eef9; color: #29436f; }
+    .boarding { background: #daf1e7; color: #125448; }
+    .attention { background: #fff0cf; color: #694000; }
+
+    footer {
+      padding: 18px 4px 0;
+      color: #f0faf8;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    footer p { max-width: 660px; margin: 0 auto 16px; }
+
+    footer .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      padding-inline: 20px;
+      border-color: transparent;
+      background: #c9f3d9;
+      color: #124833;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .contact-btn:hover { background: #e0f9e9; }
+
+    noscript { color: white; }
+
+    .gate-value { white-space: nowrap; }
+    .gate-dep-ontime { color: #15ab4c; font-weight: 700; }
+    .gate-dep-late { color: #ff2a2a; font-weight: 700; }
+    .gate-cancelled { color: #ff2a2a; font-weight: 700; }
+
+    @keyframes gate-flash-warn {
+      0%, 45% { color: #ff6a00; }
+      55%, 100% { color: #ffd500; }
+    }
+
+    .gate-est-late {
+      color: #ff6a00;
+      font-weight: 700;
+      animation: gate-flash-warn 0.5s infinite alternate;
+    }
+
+    @media (max-width: 720px) {
+      .sticky-toolbar {
+        padding: 10px 12px;
+      }
+      .search-label {
+        display: none;
+      }
+      .search-group {
+        flex: 1 1 200px;
+      }
+      #message {
+        flex: 1 1 100%;
+        order: 3;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .destination-name { display: none; }
+      .reminder { font-size: 13px; }
+      th, td { padding: 9px 7px; }
+      #flights td {
+        padding: 4px 6px;
+        font-size: 15px;
+      }
+      #flights td .airport-code {
+        min-height: 24px;
+        padding: 1px 6px;
+      }
+    }
+
+    .flight-link { color: inherit; text-underline-offset: 3px; }
+    .airport-code {
+      min-height: 28px;
+      padding: 2px 7px;
+      border: 0;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    #airport-dialog {
+      width: min(420px, calc(100% - 32px));
+      padding: 24px;
+      border: 1px solid #a8bfba;
+      border-radius: 16px;
+      color: #183532;
+    }
+
+    #airport-dialog::backdrop { background: rgb(0 35 34 / 65%); }
+    #airport-dialog h2 { margin: 0; }
+    #airport-dialog p { margin: 8px 0 18px; }
+    #airport-dialog form { margin: 0; }
+    .flight-guide { padding: 16px clamp(16px, 4vw, 28px); }
+    .flight-guide h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .flight-guide p { margin: 8px 0 0; }
+    .flight-guide a { color: #006564; }
+  </style>
+</head>
+<body>
+  <aside class="reminder" id="top-reminder" aria-label="Flight information reminder">
+    <span>
+      All information is for reference only. Please check the latest information at the airport or on the
+      <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.
+    </span>
+  </aside>
+
+  <main>
+    <header>
+      <p id="date"></p>
+      <h1>Hong Kong Airport Departures</h1>
+      <p>All Passenger Departures from HKG</p>
+      <p>Today's Passenger Flights Only; Codeshare Flights Excluded.</p>
+    </header>
+
+    <section class="delay-summary" aria-label="Summary of delays">
+      <div class="summary-grid">
+        <div class="summary-card stat-dep-ontime">
+          <span class="summary-label">Departed On-time</span>
+          <strong class="summary-count" id="stat-dep-ontime">—</strong>
+        </div>
+        <div class="summary-card stat-dep-late">
+          <span class="summary-label">Departed Late (30+ mins)</span>
+          <strong class="summary-count" id="stat-dep-late">—</strong>
+        </div>
+        <div class="summary-card stat-sched-ontime">
+          <span class="summary-label">Scheduled On-time</span>
+          <strong class="summary-count" id="stat-sched-ontime">—</strong>
+        </div>
+        <div class="summary-card stat-sched-late">
+          <span class="summary-label">Scheduled Late (30+ mins)</span>
+          <strong class="summary-count" id="stat-sched-late">—</strong>
+        </div>
+        <div class="summary-card stat-cancelled">
+          <span class="summary-label">Cancelled</span>
+          <strong class="summary-count" id="stat-cancelled">—</strong>
+        </div>
+        <div class="summary-card stat-total">
+          <span class="summary-label">Total</span>
+          <strong class="summary-count" id="stat-total">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="board-section" aria-label="Hong Kong Airport departure board">
+      <div class="sticky-toolbar">
+        <div class="toolbar-row">
+          <div class="search-group">
+            <label class="search-label" for="search">Find a flight 搜尋航班</label>
+            <input id="search" type="search" placeholder="Flight number, destination IATA code or gate 搜尋航班、目的地代碼或閘口">
+          </div>
+          <p id="message" role="status">Connecting to the flight feed…</p>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" tabindex="0" aria-label="Departure results">
+        <table aria-label="Scheduled departures in Hong Kong Time">
+          <thead>
+            <tr>
+              <th scope="col">Scheduled 預定時間</th>
+              <th scope="col">Flight 航班</th>
+              <th scope="col">Destination 目的地</th>
+              <th scope="col">Gate 閘口</th>
+              <th scope="col" hidden>Status</th>
+            </tr>
+          </thead>
+          <tbody id="flights"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="flight-guide" aria-labelledby="flight-guide-title">
+      <h2 id="flight-guide-title">Find your flight from Hong Kong</h2>
+      <p>Check today’s scheduled departure times, destinations and available gates for all passenger flights from Hong Kong International Airport (HKG). Times are shown in Hong Kong time.</p>
+      <p>Search by flight number, destination airport IATA code or gate number. All data is for reference only and is delayed. For the latest gate changes and boarding announcements, please check the latest information at the airport or on the <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.</p>
+    </section>
+
+    <footer>
+      <p>
+        Information is obtained from HONGKONGAIRPORT.COM and is for reference only.
+        Please check the latest information at the airport or on the
+        <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.
+      </p>
+      <a class="contact-btn" href="mailto:mail@cathay.cx" target="_blank" rel="noopener noreferrer">
+        Contact Us
+      </a>
+    </footer>
+
+    <noscript>Enable JavaScript to load the departure board.</noscript>
+  </main>
+
+  <dialog id="airport-dialog" aria-labelledby="airport-code-title" aria-describedby="airport-name">
+    <h2 id="airport-code-title"></h2>
+    <p id="airport-name"></p>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </dialog>
+
+  <!-- IATA airport names from the public-domain OurAirports dataset (ourairports.com/data/). -->
+  <script type="application/json" id="airport-names">
+{
+  "ADL": "Adelaide 阿德萊德",
+  "AKL": "Auckland 奧克蘭",
+  "ALA": "Almaty 阿拉木圖",
+  "AMS": "Amsterdam 阿姆斯特丹",
+  "BCN": "Barcelona 巴塞隆拿",
+  "BKI": "Kota Kinabalu 亞庇",
+  "BKK": "Bangkok Suvarnabhumi 曼谷蘇凡納布",
+  "BLR": "Bengaluru 班加羅爾",
+  "BNE": "Brisbane 布里斯班",
+  "BOM": "Mumbai 孟買",
+  "BOS": "Boston 波士頓",
+  "BRU": "Brussels 布魯塞爾",
+  "CAN": "Guangzhou 廣州",
+  "CDG": "Paris 巴黎",
+  "CEB": "Cebu 宿霧",
+  "CGK": "Jakarta 雅加達",
+  "CGO": "Zhengzhou 鄭州",
+  "CHC": "Christchurch 基督城",
+  "CJU": "Jeju 濟州",
+  "CKG": "Chongqing 重慶",
+  "CMB": "Colombo 科倫坡",
+  "CNS": "Cairns 開恩茲",
+  "CNX": "Chiang Mai 清邁",
+  "CRK": "Clark 克拉克",
+  "CSX": "Changsha 長沙",
+  "CTS": "Sapporo 札幌",
+  "CTU": "Chengdu 成都",
+  "CXR": "Nha Trang 芽莊",
+  "CZX": "Changzhou 常州",
+  "DAC": "Dhaka 達卡",
+  "DAD": "Da Nang 峴港",
+  "DEL": "New Delhi 新德里",
+  "DFW": "Dallas 達拉斯",
+  "DPS": "Denpasar 登巴薩",
+  "DXB": "Dubai 杜拜",
+  "FCO": "Rome 羅馬",
+  "FOC": "Fuzhou 福州",
+  "FRA": "Frankfurt 法蘭克福",
+  "FUK": "Fukuoka 福岡",
+  "HAK": "Haikou 海口",
+  "HAN": "Hanoi 河內",
+  "HFE": "Hefei 合肥",
+  "HGH": "Hangzhou 杭州",
+  "HIJ": "Hiroshima 廣島",
+  "HKG": "Hong Kong 香港",
+  "HKT": "Phuket 布吉",
+  "HND": "Tokyo Haneda 東京羽田",
+  "HRB": "Harbin 哈爾濱",
+  "HUN": "Hualien 花蓮",
+  "HYD": "Hyderabad 海德拉巴",
+  "ICN": "Seoul 首爾",
+  "ISG": "Ishigaki 石垣",
+  "JFK": "New York JFK 紐約甘迺迪",
+  "JNB": "Johannesburg 約翰內斯堡",
+  "KHH": "Kaohsiung 高雄",
+  "KIX": "Osaka 大阪",
+  "KMQ": "Komatsu 小松",
+  "KTI": "Phnom Penh 金邊",
+  "KTM": "Kathmandu 加德滿都",
+  "KUL": "Kuala Lumpur 吉隆坡",
+  "KWE": "Guiyang 貴陽",
+  "LAX": "Los Angeles 洛杉磯",
+  "LHR": "London Heathrow 倫敦希斯路",
+  "MAA": "Chennai 清奈",
+  "MAD": "Madrid 馬德里",
+  "MAN": "Manchester 曼徹斯特",
+  "MEL": "Melbourne 墨爾本",
+  "MNL": "Manila 馬尼拉",
+  "MUC": "Munich 慕尼黑",
+  "MXP": "Milan 米蘭",
+  "NGB": "Ningbo 寧波",
+  "NGO": "Nagoya 名古屋",
+  "NKG": "Nanjing 南京",
+  "NRT": "Tokyo Narita 東京成田",
+  "NTG": "Nantong 南通",
+  "OKA": "Okinawa 沖繩",
+  "ORD": "Chicago 芝加哥",
+  "PEK": "Beijing Capital 北京首都",
+  "PEN": "Penang 檳城",
+  "PER": "Perth 珀斯",
+  "PKX": "Beijing Daxing 北京大興",
+  "PQC": "Phu Quoc 富國島",
+  "PUS": "Busan 釜山",
+  "PVG": "Shanghai Pudong 上海浦東",
+  "RMQ": "Taichung 台中",
+  "RUH": "Riyadh 利雅得",
+  "SDJ": "Sendai 仙台",
+  "SEA": "Seattle 西雅圖",
+  "SFO": "San Francisco 三藩市",
+  "SGN": "Ho Chi Minh City 胡志明市",
+  "SHA": "Shanghai Hongqiao 上海虹橋",
+  "SIN": "Singapore 新加坡",
+  "SUB": "Surabaya 泗水",
+  "SYD": "Sydney 悉尼",
+  "SYX": "Sanya 三亞",
+  "SZB": "Kuala Lumpur Subang 吉隆坡梳邦",
+  "TAE": "Daegu 大邱",
+  "TAK": "Takamatsu 高松",
+  "TAO": "Qingdao 青島",
+  "TPE": "Taipei 台北",
+  "URC": "Urumqi 烏魯木齊",
+  "WNZ": "Wenzhou 溫州",
+  "WUH": "Wuhan 武漢",
+  "WUX": "Wuxi 無錫",
+  "XIY": "Xian 西安",
+  "XMN": "Xiamen 廈門",
+  "YIW": "Yiwu 義烏",
+  "YVR": "Vancouver 溫哥華",
+  "YYZ": "Toronto 多倫多",
+  "ZRH": "Zurich 蘇黎世",
+  "ADD": "Addis Ababa 亞的斯亞貝巴",
+  "AUH": "Abu Dhabi 阿布扎比",
+  "BWN": "Bandar Seri Begawan 斯里巴加灣",
+  "DMK": "Bangkok Don Mueang 曼谷廊曼",
+  "DOH": "Doha 多哈",
+  "DVO": "Davao 達沃",
+  "HEL": "Helsinki 赫爾辛基",
+  "HET": "Hohhot 呼和浩特",
+  "ILO": "Iloilo 伊洛伊洛",
+  "IST": "Istanbul 伊斯坦堡",
+  "KMG": "Kunming 昆明",
+  "LJG": "Lijiang 麗江",
+  "LXA": "Lhasa 拉薩",
+  "NNG": "Nanning 南寧",
+  "POM": "Port Moresby 莫爾茲比港",
+  "ROR": "Koror 科羅",
+  "SVO": "Moscow 莫斯科",
+  "TFU": "Chengdu Tianfu 成都天府",
+  "TNA": "Jinan 濟南",
+  "TSN": "Tianjin 天津",
+  "UBN": "Ulaanbaatar 烏蘭巴托",
+  "USM": "Koh Samui 蘇梅島",
+  "YIH": "Yichang 宜昌",
+  "CGQ": "Changchun 長春",
+  "CJJ": "Cheongju 清州",
+  "DAT": "Datong 大同",
+  "DLC": "Dalian 大連",
+  "DNH": "Dunhuang 敦煌",
+  "DYG": "Zhangjiajie 張家界",
+  "ENH": "Enshi 恩施",
+  "HLD": "Hailar 海拉爾",
+  "HSN": "Zhoushan 舟山",
+  "INC": "Yinchuan 銀川",
+  "KWL": "Guilin 桂林",
+  "MLE": "Malé 馬累",
+  "NAN": "Nadi 楠迪",
+  "SHE": "Shenyang 瀋陽",
+  "SHI": "Shimojishima 下地島",
+  "SJW": "Shijiazhuang 石家莊",
+  "TLV": "Tel Aviv 特拉維夫",
+  "XNN": "Xining 西寧",
+  "XUZ": "Xuzhou 徐州",
+  "YCU": "Yuncheng 運城"
+}
+  </script>
+
+  <script>
+    const api = 'https://hkg-all-departures.hugohim.workers.dev/api/departures';
+    const zone = 'Asia/Hong_Kong';
+
+    const AIRLINE_ICON_COLORS = {
+      CX: '#026a6d',
+      CPA: '#026a6d',
+      UO: '#702b91',
+      HKE: '#702b91',
+      HX: '#dd1d46',
+      CRK: '#dd1d46',
+      HB: '#22bcb9',
+      HGB: '#22bcb9',
+      MU: '#dd0216',
+      CES: '#dd0216',
+      '5J': '#f3db14',
+      CEB: '#f3db14',
+      CA: '#dd0216',
+      CCA: '#dd0216',
+      BR: '#00A64F',
+      EVA: '#00A64F',
+      CI: '#CB5D6D',
+      CAL: '#CB5D6D',
+      UA: '#002244',
+      UAL: '#002244',
+      TG: '#370E62',
+      THA: '#370E62',
+      SQ: '#FCB130',
+      SIA: '#FCB130',
+      PR: '#EE2A29',
+      PAL: '#EE2A29',
+      NH: '#0B318F',
+      ANA: '#0B318F',
+      KE: '#53AAE2',
+      KAL: '#53AAE2'
+    };
+
+    const dayFormat = new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+
+    const timeFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+
+    const updateFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+
+    const topReminder = document.getElementById('top-reminder');
+    const date = document.getElementById('date');
+    const search = document.getElementById('search');
+    const refresh = document.getElementById('refresh');
+    const message = document.getElementById('message');
+    const flights = document.getElementById('flights');
+
+    const statEls = {
+      depOntime: document.getElementById('stat-dep-ontime'),
+      depLate: document.getElementById('stat-dep-late'),
+      schedOntime: document.getElementById('stat-sched-ontime'),
+      schedLate: document.getElementById('stat-sched-late'),
+      cancelled: document.getElementById('stat-cancelled'),
+      total: document.getElementById('stat-total')
+    };
+
+    let board;
+    let activeDate;
+    let notice = '';
+    let refreshFailed = false;
+
+    function syncStickyOffset() {
+      if (!topReminder) return;
+      document.documentElement.style.setProperty(
+        '--reminder-height',
+        `${topReminder.offsetHeight}px`
+      );
+    }
+
+    syncStickyOffset();
+    window.addEventListener('resize', syncStickyOffset);
+
+    function hongKongDate(now = new Date()) {
+      const parts = Object.fromEntries(dayFormat.formatToParts(now)
+        .map(({type, value}) => [type, value]));
+      return [parts.year, parts.month, parts.day].join('-');
+    }
+
+    function formatTimestamp(value) {
+      const timestamp = Date.parse(value ?? '');
+      return Number.isFinite(timestamp)
+        ? `${updateFormat.format(timestamp)} HKT`
+        : '';
+    }
+
+    const airportNames = JSON.parse(document.getElementById('airport-names').textContent);
+    const airportDialog = document.getElementById('airport-dialog');
+    const airportCodeTitle = document.getElementById('airport-code-title');
+    const airportName = document.getElementById('airport-name');
+
+    function flightRadarUrl(number) {
+      const code = String(number ?? '').replace(/\s+/g, '').toLowerCase();
+      return /^[a-z0-9]{2,3}\d+[a-z]?$/.test(code)
+        ? 'https://www.flightradar24.com/data/flights/' + code
+        : '';
+    }
+
+    function flightLink(text, url, number) {
+      const link = document.createElement(url ? 'a' : 'span');
+      link.textContent = text;
+      if (url) {
+        link.className = 'flight-link';
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', text + (text === number ? '' : ' · ' + number)
+          + ' · View on Flightradar24 (opens in a new tab)');
+      }
+      return link;
+    }
+
+    function renderDestination(cell, destination) {
+      const parts = String(destination || '—').split(/\s*\/\s*/);
+      parts.forEach((part, index) => {
+        if (index) cell.append(' / ');
+        const code = part.trim().toUpperCase();
+        if (!/^[A-Z]{3}$/.test(code)) {
+          cell.append(part);
+          return;
+        }
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'airport-code';
+        button.textContent = code;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', 'Show airport name for ' + code);
+        button.addEventListener('click', () => {
+          airportCodeTitle.textContent = code;
+          airportName.textContent = airportNames[code] || 'Airport name unavailable for this code.';
+          airportDialog.showModal();
+        });
+        cell.append(button);
+        const name = airportNames[code];
+        if (name) {
+          const label = document.createElement('span');
+          label.className = 'destination-name';
+          label.textContent = ' - ' + name;
+          cell.append(label);
+        }
+      });
+    }
+
+    function formatGate(value) {
+      const gate = String(value ?? '').trim();
+      if (!gate) return '—';
+      if (!/^\d+$/.test(gate)) return gate;
+
+      const number = Number(gate);
+      if (number >= 13 && number <= 21) return gate + ' (NSC)';
+      if ((number >= 201 && number <= 219) || (number >= 228 && number <= 230)) {
+        return gate + ' (MFC)';
+      }
+      if ((number >= 511 && number <= 515) || (number >= 520 && number <= 524)) {
+        return gate + ' (BUS)';
+      }
+      return gate;
+    }
+
+    function parseMinutes(timeStr) {
+      const match = String(timeStr ?? '').match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (!match) return null;
+      return Number(match[1]) * 60 + Number(match[2]);
+    }
+
+    function getDelayMinutes(scheduledStr, statusTimeStr) {
+      const schedMins = parseMinutes(scheduledStr);
+      const actualMins = parseMinutes(statusTimeStr);
+      if (schedMins === null || actualMins === null) return null;
+
+      let diff = actualMins - schedMins;
+      if (diff < -720) diff += 1440; // Rollover past midnight (e.g., sched 23:50, actual 00:20)
+      if (diff > 720) diff -= 1440;  // Early before midnight (e.g., sched 00:10, actual 23:55)
+      return diff;
+    }
+
+    function getElapsedFromScheduled(scheduledStr, boardDate) {
+      const schedMins = parseMinutes(scheduledStr);
+      if (schedMins === null) return null;
+
+      const now = new Date();
+      const todayStr = hongKongDate(now);
+      const nowMins = parseMinutes(timeFormat.format(now));
+      if (nowMins === null) return null;
+
+      let dayDiff = 0;
+      if (boardDate && /^\d{4}-\d{2}-\d{2}$/.test(boardDate) && todayStr !== boardDate) {
+        dayDiff = Math.round(
+          (Date.parse(`${todayStr}T00:00:00Z`) - Date.parse(`${boardDate}T00:00:00Z`)) / 86400000
+        );
+      }
+
+      return dayDiff * 1440 + (nowMins - schedMins);
+    }
+
+    function classifyFlight(row, boardDate) {
+      const status = String(row.status ?? '').trim();
+
+      if (/\bcancelled\b/i.test(status)) {
+        return 'cancelled';
+      }
+
+      const depMatch = status.match(/\bdep\s+([01]?\d|2[0-3]):([0-5]\d)\b/i);
+      if (depMatch) {
+        const delayMins = getDelayMinutes(row.time, `${depMatch[1]}:${depMatch[2]}`);
+        return delayMins !== null && delayMins >= 30 ? 'departed-late' : 'departed-ontime';
+      }
+
+      if (/^dep\b/i.test(status)) {
+        return 'departed-ontime';
+      }
+
+      const elapsedMins = getElapsedFromScheduled(row.time, boardDate);
+      if (elapsedMins !== null && elapsedMins >= 30) {
+        return 'scheduled-late';
+      }
+
+      const estMatch = status.match(/\best(?:\s+at)?\s+([01]?\d|2[0-3]):([0-5]\d)\b/i);
+      if (estMatch) {
+        const delayMins = getDelayMinutes(row.time, `${estMatch[1]}:${estMatch[2]}`);
+        if (delayMins !== null && delayMins >= 30) {
+          return 'scheduled-late';
+        }
+      }
+
+      return 'scheduled-ontime';
+    }
+
+    function isBoardingStatus(statusStr) {
+      return /\b(?:boarding\s+soon|boarding|final\s+call)\b/i.test(String(statusStr ?? '').trim());
+    }
+
+    function getAirlineIconColor(row) {
+      const prefix = String(row.number ?? '').trim().slice(0, 2).toUpperCase();
+      const icao = String(row.airline ?? '').trim().toUpperCase();
+      return AIRLINE_ICON_COLORS[prefix] || AIRLINE_ICON_COLORS[icao] || '';
+    }
+
+    function renderSummary(allRows) {
+      if (!board) {
+        for (const el of Object.values(statEls)) el.textContent = '—';
+        return;
+      }
+
+      const counts = {
+        'departed-ontime': 0,
+        'departed-late': 0,
+        'scheduled-ontime': 0,
+        'scheduled-late': 0,
+        'cancelled': 0
+      };
+
+      for (const row of allRows) {
+        counts[classifyFlight(row, board.date)] += 1;
+      }
+
+      statEls.depOntime.textContent = String(counts['departed-ontime']);
+      statEls.depLate.textContent = String(counts['departed-late']);
+      statEls.schedOntime.textContent = String(counts['scheduled-ontime']);
+      statEls.schedLate.textContent = String(counts['scheduled-late']);
+      statEls.cancelled.textContent = String(counts['cancelled']);
+      statEls.total.textContent = String(allRows.length);
+    }
+
+    function render() {
+      syncStickyOffset();
+
+      const normalize = value => String(value ?? '').toUpperCase().replace(/\s/g, '');
+      const query = normalize(search.value);
+      const rows = board?.flights ?? [];
+
+      renderSummary(rows);
+
+      const matches = rows.filter(row =>
+        [row.number, row.airline, row.destination, row.gate].some(value => normalize(value).includes(query))
+      );
+      const fragment = document.createDocumentFragment();
+
+      for (const row of matches) {
+        const tr = document.createElement('tr');
+        const iconColor = getAirlineIconColor(row);
+
+        const radarUrl = flightRadarUrl(row.number);
+        tr.insertCell().textContent = row.time || '—';
+
+        const flightCell = tr.insertCell();
+        const flightWrap = document.createElement('span');
+        flightWrap.className = 'flight-cell-inner';
+        if (iconColor) {
+          const sq = document.createElement('span');
+          sq.className = 'airline-icon';
+          sq.style.backgroundColor = iconColor;
+          sq.setAttribute('aria-hidden', 'true');
+          flightWrap.append(sq);
+        }
+        flightWrap.append(flightLink(row.number || '—', radarUrl, row.number));
+        flightCell.append(flightWrap);
+
+        renderDestination(tr.insertCell(), row.destination);
+
+        const status = String(row.status ?? '').trim();
+        const category = classifyFlight(row, board?.date);
+
+        const gateCell = tr.insertCell();
+        gateCell.className = 'gate-value';
+
+        const gateWrap = document.createElement('span');
+        gateWrap.className = 'gate-cell-inner';
+
+        if (category === 'cancelled') {
+          const textSpan = document.createElement('span');
+          textSpan.textContent = 'Cancelled';
+          textSpan.className = 'gate-cancelled';
+          gateWrap.append(textSpan);
+        } else {
+          if (isBoardingStatus(status)) {
+            const dot = document.createElement('span');
+            dot.className = 'boarding-icon';
+            dot.setAttribute('aria-hidden', 'true');
+            gateWrap.append(dot);
+          }
+
+          const gateText = document.createElement('span');
+          gateText.textContent = formatGate(row.gate);
+          if (category === 'departed-ontime') {
+            gateText.className = 'gate-dep-ontime';
+          } else if (category === 'departed-late') {
+            gateText.className = 'gate-dep-late';
+          } else if (category === 'scheduled-late') {
+            gateText.className = 'gate-est-late';
+          }
+          gateWrap.append(gateText);
+        }
+
+        gateCell.append(gateWrap);
+
+        const statusCell = tr.insertCell();
+        statusCell.hidden = true;
+
+        if (/^dep\b/i.test(status)) {
+          const badge = flightLink(status, radarUrl, row.number);
+          badge.classList.add('badge', 'departed');
+          statusCell.append(badge);
+        }
+
+        fragment.append(tr);
+      }
+
+      flights.replaceChildren(fragment);
+      message.textContent = notice + (board ? ` · ${matches.length} of ${rows.length} flights` : '');
+    }
+
+    async function load() {
+      if (refresh.disabled) return;
+
+      const today = hongKongDate();
+      date.textContent = `${today} · All time in Hong Kong Time HKT (UTC+8)`;
+
+      if (activeDate !== today) {
+        activeDate = today;
+        board = undefined;
+        refreshFailed = false;
+      }
+
+      refresh.disabled = true;
+      message.classList.remove('error');
+      notice = 'Checking the HKIA feed…';
+      render();
+
+      try {
+        const response = await fetch(api, {
+          signal: AbortSignal.timeout(15000),
+          cache: 'no-store'
+        });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || `Feed HTTP ${response.status}`);
+
+        if (data.date !== hongKongDate() || !Array.isArray(data.flights)) {
+          throw new Error('The feed has no results for the current Hong Kong date yet.');
+        }
+
+        board = data;
+        refreshFailed = false;
+
+        const updatedAt = formatTimestamp(data.updatedAt);
+        notice = updatedAt
+          ? `Data Last Updated: ${updatedAt}`
+          : 'Last Updated: Unavailable';
+
+        if (!data.flights.length) notice += ' · No departures reported';
+      } catch (error) {
+        refreshFailed = true;
+        notice = error.message + (board
+          ? ' - Showing the previous results.'
+          : ' - Please check the latest information at the airport or on the official airport website.');
+        message.classList.add('error');
+      } finally {
+        const currentDate = hongKongDate();
+        if (activeDate !== currentDate) {
+          // A request can cross midnight in Hong Kong.
+          date.textContent = `${currentDate} · Hong Kong Time`;
+          if (board?.date !== currentDate) {
+            board = undefined;
+            notice = 'Waiting for the new day’s flight data.';
+          }
+        }
+
+        refresh.disabled = false;
+        render();
+      }
+    }
+
+    refresh.addEventListener('click', load);
+    search.addEventListener('input', render);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) load();
+    });
+
+    load();
+    setInterval(() => {
+      if (!document.hidden) load();
+    }, 60000);
+  </script>
+</body>
+</html>
+```[cite: 4]
