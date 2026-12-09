@@ -345,37 +345,47 @@
       animation: gate-flash-warn 0.5s infinite alternate;
     }
 
-    /* Floating navigation buttons */
+    /* Floating navigation tab centered on desktop and mobile */
     .floating-nav {
       position: fixed;
-      left: 18px;
-      bottom: 18px;
+      left: 50%;
+      bottom: 16px;
       z-index: 25;
+      transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      max-width: calc(100% - 24px);
       padding: 6px;
       border: 1px solid #5a9994;
       border-radius: 12px;
-      background: rgba(0, 63, 62, 0.92);
+      background: rgba(0, 63, 62, 0.94);
       backdrop-filter: blur(8px);
       box-shadow: 0 8px 20px rgba(0, 28, 28, 0.35);
     }
 
-    .floating-nav button {
+    .floating-nav button,
+    .floating-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       min-height: 38px;
       padding: 6px 13px;
       border: 1px solid #76b5b0;
       border-radius: 8px;
       background: #006564;
       color: #ffffff;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       line-height: 1.2;
+      text-decoration: none;
       white-space: nowrap;
+      cursor: pointer;
     }
 
-    .floating-nav button:hover {
+    .floating-nav button:hover,
+    .floating-nav a:hover {
       background: #007d7b;
     }
 
@@ -394,15 +404,13 @@
         order: 3;
       }
       .floating-nav {
-        left: 50%;
-        right: auto;
         bottom: 12px;
-        transform: translateX(-50%);
         gap: 6px;
         padding: 5px;
         border-radius: 10px;
       }
-      .floating-nav button {
+      .floating-nav button,
+      .floating-nav a {
         min-height: 34px;
         padding: 5px 10px;
         font-size: 12px;
@@ -540,29 +548,28 @@
       <p>Choose your airline, then search by flight number, destination airport IATA code or gate number. All data is for reference only and is delayed. For the latest gate changes and boarding announcements, please check the latest information at the airport or on the <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.</p>
     </section>
 
-<footer>
-    <p>
+    <footer>
+      <p>
         Information is obtained from HONGKONGAIRPORT.COM and is for reference only.
         Please check the latest information at the airport or on the
         <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.
-    </p>
-    <a class="contact-btn" href="alldep.html" rel="noopener noreferrer">
+      </p>
+      <a class="contact-btn" href="alldep.html" rel="noopener noreferrer">
         All Airlines' Departures
-    </a>
-    <a class="contact-btn" href="mailto:mail@cathay.cx" target="_blank" rel="noopener noreferrer">
+      </a>
+      <a class="contact-btn" href="mailto:mail@cathay.cx" target="_blank" rel="noopener noreferrer">
         Contact Us
-    </a>
-</footer>
-
+      </a>
+    </footer>
 
     <noscript>Enable JavaScript to load the departure board.</noscript>
   </main>
 
-<nav class="floating-nav" aria-label="Quick scroll navigation">
-    <button type="button" id="jump-now">Jump to Time Now</button>
+  <nav class="floating-nav" aria-label="Quick navigation">
+    <button type="button" id="jump-now">Time Now</button>
     <button type="button" id="jump-top">Top</button>
-    <a class="nav-button" href="alldep.html">All Airlines' Departures</a>
-</nav>
+    <a href="alldep.html">All Airlines' Departure</a>
+  </nav>
 
   <dialog id="airport-dialog" aria-labelledby="airport-code-title" aria-describedby="airport-name">
     <h2 id="airport-code-title"></h2>
@@ -1179,4 +1186,3 @@
   </script>
 </body>
 </html>
-
