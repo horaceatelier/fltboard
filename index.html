@@ -9,6 +9,9 @@
   <meta property="og:title" content="Hong Kong Airport Departures | CX &amp; UO">
   <meta property="og:description" content="Search today's CX and UO departures from HKG by flight number, airport code or gate.">
   <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -180,6 +183,18 @@
     th, td { padding: 12px; border-top: 1px solid #e1eae7; text-align: left; }
     th { background: #f1f7f5; font-size: 12px; }
 
+    #flights td {
+      font-family: 'DotGothic16', system-ui, sans-serif;
+      font-size: 17px;
+      letter-spacing: 0.02em;
+    }
+
+    #flights td button,
+    #flights td input,
+    #flights td select {
+      font-family: inherit;
+    }
+
     td:first-child, td:nth-child(2) {
       white-space: nowrap;
       font-weight: 700;
@@ -241,7 +256,7 @@
       .destination-name { display: none; }
       .reminder { font-size: 13px; }
       th, td { padding: 9px 7px; }
-      td { font-size: 14px; }
+      #flights td { font-size: 15px; }
     }
     .flight-link { color: inherit; text-underline-offset: 3px; }
     .airport-code {
