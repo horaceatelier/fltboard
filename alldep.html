@@ -16,12 +16,12 @@
     :root {
       color-scheme: light;
       font: 16px/1.5 system-ui, sans-serif;
-      color: #183532;
-      background: #006564;
+      color: #0c2d48;
+      background: #0284c7;
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; }
+    body { margin: 0; padding-bottom: 76px; }
     main { width: min(1100px, 100% - 28px); margin: 24px auto 40px; }
 
     .reminder {
@@ -33,8 +33,8 @@
       justify-content: center;
       gap: 3px 14px;
       padding: 10px 16px;
-      border-bottom: 1px solid #5a9994;
-      background: #003f3e;
+      border-bottom: 1px solid #38bdf8;
+      background: #034e75;
       color: white;
       text-align: center;
       font-size: 14px;
@@ -44,14 +44,10 @@
 
     header {
       padding: clamp(24px, 5vw, 52px);
-      border: 1px solid #498d88;
+      border: 1px solid #38bdf8;
       border-radius: 20px;
-      background: #004b49;
+      background: #0369a1;
       color: white;
-      background-image: linear-gradient(45deg, transparent 50%, #6F2C91 50%);
-      background-position: top right;
-      background-size: clamp(48px, 9vw, 110px) clamp(48px, 9vw, 110px);
-      background-repeat: no-repeat;
     }
 
     /* 緊密每行高度 + 藍(#0f1094)、黑相間顏色 + 白色文字 */
@@ -65,7 +61,11 @@
       color: #ffffff;
     }
 
-    header p { margin: 0; color: #daefeb; }
+    #flights tr.jump-target {
+      scroll-margin-top: calc(var(--reminder-height, 41px) + var(--toolbar-height, 65px) + 44px);
+    }
+
+    header p { margin: 0; color: #e0f2fe; }
 
     h1 {
       margin: 10px 0;
@@ -77,7 +77,7 @@
     section {
       margin-top: 18px;
       overflow: hidden;
-      border: 1px solid #d4e3de;
+      border: 1px solid #bae6fd;
       border-radius: 16px;
       background: white;
     }
@@ -101,16 +101,16 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 10px 12px;
-      border: 1px solid #d4e3de;
+      border: 1px solid #bae6fd;
       border-radius: 10px;
-      background: #f6faf9;
+      background: #f0f9ff;
     }
 
     .summary-label {
       font-size: 12px;
       font-weight: 650;
       line-height: 1.3;
-      color: #365652;
+      color: #1e4e6e;
     }
 
     .summary-count {
@@ -119,17 +119,17 @@
       font-weight: 800;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
-      color: #004b49;
+      color: #0369a1;
     }
 
     .summary-card.stat-dep-ontime .summary-count { color: #0ee35c; }
     .summary-card.stat-dep-late .summary-count { color: #e00000; }
-    .summary-card.stat-sched-ontime .summary-count { color: #006564; }
+    .summary-card.stat-sched-ontime .summary-count { color: #0284c7; }
     .summary-card.stat-sched-late .summary-count { color: #ff6a00; }
     .summary-card.stat-cancelled .summary-count { color: #e00000; }
     .summary-card.stat-total {
-      background: #e7f3ef;
-      border-color: #a8bfba;
+      background: #e0f2fe;
+      border-color: #7dd3fc;
     }
 
     @media (max-width: 860px) {
@@ -150,10 +150,10 @@
       top: var(--reminder-height, 41px);
       z-index: 20;
       padding: 12px 16px;
-      border-bottom: 1px solid #d4e3de;
+      border-bottom: 1px solid #bae6fd;
       border-radius: 16px 16px 0 0;
       background: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 45, 44, 0.12);
+      box-shadow: 0 4px 12px rgba(3, 78, 117, 0.14);
     }
 
     .toolbar-row {
@@ -176,7 +176,7 @@
       font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
-      color: #183532;
+      color: #0c2d48;
     }
 
     .search-group input {
@@ -189,8 +189,8 @@
       margin: 0;
       padding: 8px 12px;
       border-radius: 8px;
-      background: #e7f3ef;
-      color: #183532;
+      background: #e0f2fe;
+      color: #0c2d48;
       font-size: 13px;
       font-weight: 600;
       line-height: 1.3;
@@ -204,23 +204,24 @@
     input, button, .contact-btn {
       min-height: 40px;
       padding: 7px 12px;
-      border: 1px solid #a8bfba;
+      border: 1px solid #7dd3fc;
       border-radius: 8px;
       font: inherit;
     }
 
     input { min-width: 0; }
-    button { background: #006564; color: white; cursor: pointer; font-weight: 650; }
+    button { background: #0284c7; color: white; cursor: pointer; font-weight: 650; }
+    button:hover:not(:disabled) { background: #0369a1; }
     button:disabled { opacity: .6; cursor: wait; }
-    :focus-visible { outline: 3px solid #56bcad; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
 
     .table-wrap {
       overflow-x: auto;
       border-radius: 0 0 16px 16px;
     }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 12px; border-top: 1px solid #e1eae7; text-align: left; }
-    th { background: #f1f7f5; font-size: 12px; border-top: 0; }
+    th, td { padding: 12px; border-top: 1px solid #e0f2fe; text-align: left; }
+    th { background: #f0f9ff; font-size: 12px; border-top: 0; color: #0c2d48; }
 
     #flights td {
       padding: 5px 10px;
@@ -272,16 +273,16 @@
       display: inline-block;
       padding: 3px 8px;
       border-radius: 6px;
-      background: #edf2f1;
+      background: #e0f2fe;
     }
 
-    .departed { background: #e7eef9; color: #29436f; }
+    .departed { background: #e0f2fe; color: #0369a1; }
     .boarding { background: #daf1e7; color: #125448; }
     .attention { background: #fff0cf; color: #694000; }
 
     footer {
       padding: 18px 4px 0;
-      color: #f0faf8;
+      color: #f0f9ff;
       text-align: center;
       font-size: 14px;
     }
@@ -293,13 +294,13 @@
       align-items: center;
       padding-inline: 20px;
       border-color: transparent;
-      background: #c9f3d9;
-      color: #124833;
+      background: #bae6fd;
+      color: #034e75;
       font-weight: 700;
       text-decoration: none;
     }
 
-    .contact-btn:hover { background: #e0f9e9; }
+    .contact-btn:hover { background: #e0f2fe; }
 
     noscript { color: white; }
 
@@ -319,6 +320,50 @@
       animation: gate-flash-warn 0.5s infinite alternate;
     }
 
+    /* Floating navigation tab centered on desktop and mobile */
+    .floating-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      z-index: 25;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 24px);
+      padding: 6px;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      background: rgba(3, 78, 117, 0.94);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(3, 52, 84, 0.35);
+    }
+
+    .floating-nav button,
+    .floating-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 6px 13px;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .floating-nav button:hover,
+    .floating-nav a:hover {
+      background: #0ea5e9;
+    }
+
     @media (max-width: 720px) {
       .sticky-toolbar {
         padding: 10px 12px;
@@ -332,6 +377,18 @@
       #message {
         flex: 1 1 100%;
         order: 3;
+      }
+      .floating-nav {
+        bottom: 12px;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 10px;
+      }
+      .floating-nav button,
+      .floating-nav a {
+        min-height: 34px;
+        padding: 5px 10px;
+        font-size: 12px;
       }
     }
 
@@ -370,19 +427,19 @@
     #airport-dialog {
       width: min(420px, calc(100% - 32px));
       padding: 24px;
-      border: 1px solid #a8bfba;
+      border: 1px solid #7dd3fc;
       border-radius: 16px;
-      color: #183532;
+      color: #0c2d48;
     }
 
-    #airport-dialog::backdrop { background: rgb(0 35 34 / 65%); }
+    #airport-dialog::backdrop { background: rgb(3 78 117 / 65%); }
     #airport-dialog h2 { margin: 0; }
     #airport-dialog p { margin: 8px 0 18px; }
     #airport-dialog form { margin: 0; }
     .flight-guide { padding: 16px clamp(16px, 4vw, 28px); }
     .flight-guide h2 { margin: 0 0 8px; font-size: 1.2rem; }
     .flight-guide p { margin: 8px 0 0; }
-    .flight-guide a { color: #006564; }
+    .flight-guide a { color: #0284c7; }
   </style>
 </head>
 <body>
@@ -431,7 +488,7 @@
     </section>
 
     <section class="board-section" aria-label="Hong Kong Airport departure board">
-      <div class="sticky-toolbar">
+      <div class="sticky-toolbar" id="sticky-toolbar">
         <div class="toolbar-row">
           <div class="search-group">
             <label class="search-label" for="search">Find a flight 搜尋航班</label>
@@ -470,6 +527,9 @@
         Please check the latest information at the airport or on the
         <a href="https://www.hongkongairport.com/en/flights/departures/passenger.page" target="_blank" rel="noopener noreferrer">official airport website</a>.
       </p>
+      <a class="contact-btn" href="index.html" rel="noopener noreferrer">
+        CX &amp; UO Departures
+      </a>
       <a class="contact-btn" href="mailto:mail@cathay.cx" target="_blank" rel="noopener noreferrer">
         Contact Us
       </a>
@@ -477,6 +537,12 @@
 
     <noscript>Enable JavaScript to load the departure board.</noscript>
   </main>
+
+  <nav class="floating-nav" aria-label="Quick navigation">
+    <button type="button" id="jump-now">Time Now</button>
+    <button type="button" id="jump-top">Top</button>
+    <a href="index.html">CX &amp; UO Departures</a>
+  </nav>
 
   <dialog id="airport-dialog" aria-labelledby="airport-code-title" aria-describedby="airport-name">
     <h2 id="airport-code-title"></h2>
@@ -671,11 +737,14 @@
     });
 
     const topReminder = document.getElementById('top-reminder');
+    const stickyToolbar = document.getElementById('sticky-toolbar');
     const date = document.getElementById('date');
     const search = document.getElementById('search');
     const refresh = document.getElementById('refresh');
     const message = document.getElementById('message');
     const flights = document.getElementById('flights');
+    const jumpNow = document.getElementById('jump-now');
+    const jumpTop = document.getElementById('jump-top');
 
     const statEls = {
       depOntime: document.getElementById('stat-dep-ontime'),
@@ -692,11 +761,18 @@
     let refreshFailed = false;
 
     function syncStickyOffset() {
-      if (!topReminder) return;
-      document.documentElement.style.setProperty(
-        '--reminder-height',
-        `${topReminder.offsetHeight}px`
-      );
+      if (topReminder) {
+        document.documentElement.style.setProperty(
+          '--reminder-height',
+          `${topReminder.offsetHeight}px`
+        );
+      }
+      if (stickyToolbar) {
+        document.documentElement.style.setProperty(
+          '--toolbar-height',
+          `${stickyToolbar.offsetHeight}px`
+        );
+      }
     }
 
     syncStickyOffset();
@@ -910,6 +986,9 @@
 
       for (const row of matches) {
         const tr = document.createElement('tr');
+        const mins = parseMinutes(row.time);
+        if (mins !== null) tr.dataset.mins = String(mins);
+
         const displayFlight = formatFlightNumber(row.number);
         const radarUrl = flightRadarUrl(row.number);
         tr.insertCell().textContent = row.time || '—';
@@ -973,6 +1052,49 @@
       flights.replaceChildren(fragment);
       message.textContent = notice + (board ? ` · ${matches.length} of ${rows.length} flights` : '');
     }
+
+    function scrollToTimeNow() {
+      syncStickyOffset();
+      const rows = Array.from(flights.querySelectorAll('tr'));
+      if (!rows.length) return;
+
+      const nowMins = parseMinutes(timeFormat.format(new Date()));
+      if (nowMins === null) return;
+
+      const targetMins = nowMins - 15;
+      let targetRow = null;
+
+      for (const tr of rows) {
+        const rowMins = Number(tr.dataset.mins);
+        if (Number.isFinite(rowMins) && rowMins >= targetMins) {
+          targetRow = tr;
+          break;
+        }
+      }
+
+      if (!targetRow) {
+        targetRow = rows[rows.length - 1];
+      }
+
+      for (const tr of rows) tr.classList.remove('jump-target');
+      targetRow.classList.add('jump-target');
+
+      const reminderHeight = topReminder ? topReminder.offsetHeight : 0;
+      const toolbarHeight = stickyToolbar ? stickyToolbar.offsetHeight : 0;
+      const rect = targetRow.getBoundingClientRect();
+      const desiredTop = reminderHeight + toolbarHeight + 36;
+      const scrollY = window.scrollY + rect.top - desiredTop;
+
+      window.scrollTo({
+        top: Math.max(0, scrollY),
+        behavior: 'smooth'
+      });
+    }
+
+    jumpNow.addEventListener('click', scrollToTimeNow);
+    jumpTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     async function load() {
       if (refresh.disabled) return;
@@ -1048,4 +1170,3 @@
   </script>
 </body>
 </html>
-
