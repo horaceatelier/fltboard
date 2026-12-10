@@ -1,9 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CX UO DEP">
+  <link rel="icon" type="image/png" sizes="192x192" href="fltinfo-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="fltinfo-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="fltinfo-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="fltinfo-512.png">
+  <link rel="manifest" href="manifest.json">
+  
   <title>Hong Kong Airport Departures | CX &amp; UO</title>
+  
+  
+  
+  
   <meta name="description" content="Check today's CX and UO departures from Hong Kong International Airport (HKG). Search flight times, destinations and gates. All data is for reference only.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hong Kong Airport Departures | CX &amp; UO">
@@ -1183,6 +1198,16 @@
     setInterval(() => {
       if (!document.hidden) load();
     }, 60000);
+	
+	
+	if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.error('Service worker registration failed:', err);
+    });
+  });
+}
+	
   </script>
 </body>
 </html>
