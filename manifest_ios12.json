@@ -1,7 +1,7 @@
 {
   "name": "Hong Kong Airport Departures | CX & UO",
   "short_name": "CX UO DEP",
-  "start_url": "./index.html",
+  "start_url": "./index_ios12.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#006B6E",
